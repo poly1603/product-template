@@ -12,6 +12,7 @@ onlyBuiltDependencies:
   - '@parcel/watcher'
   - '@prisma/engines'
   - '@railway/cli'
+  - canvas
   - netlify-cli
   - node-pty
   - prisma

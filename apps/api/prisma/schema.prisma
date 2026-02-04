@@ -46,6 +46,7 @@ model UserGroup {
   description String?  @db.Text
   permissions String?  @db.Text // JSON array of permissions
   isSystem    Boolean  @default(false) // 系统内置分组不可删除
+  isDefault   Boolean  @default(false) // 默认分组
   isEnabled   Boolean  @default(true)
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())

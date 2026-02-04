@@ -1,50 +1,133 @@
 <template>
-  <div class="slider-captcha" v-if="visible">
-    <div class="captcha-overlay" @click="handleClose"></div>
-    <div class="captcha-modal">
-      <div class="captcha-header">
-        <span>请完成安全验证</span>
-        <button class="close-btn" @click="handleClose">×</button>
-      </div>
-      <div class="captcha-body">
-        <div class="captcha-image" ref="imageRef">
-          <img :src="captchaData?.bgImage" alt="背景" class="bg-image" />
-          <img 
-            :src="captchaData?.sliderImage" 
-            alt="滑块" 
-            class="slider-image"
-            :style="{ left: sliderX + 'px', top: captchaData?.y + 'px' }"
-          />
-        </div>
-        <div class="slider-track">
-          <div class="slider-progress" :style="{ width: sliderX + 'px' }"></div>
-          <div 
-            class="slider-handle" 
-            :style="{ left: sliderX + 'px' }"
-            @mousedown="startDrag"
-            @touchstart="startDrag"
-          >
-            <span>→</span>
+  <Teleport to="body">
+    <Transition name="captcha-fade">
+      <div class="slider-captcha" v-if="visible">
+        <div class="captcha-overlay" @click="handleClose"></div>
+        <Transition name="captcha-scale">
+          <div class="captcha-modal" v-if="visible">
+            <div class="captcha-header">
+              <div class="header-left">
+                <ShieldCheckIcon class="header-icon" />
+                <span>安全验证</span>
+              </div>
+              <button class="close-btn" @click="handleClose">
+                <XIcon />
+              </button>
+            </div>
+            
+            <div class="captcha-body">
+              <!-- 图片区域 -->
+              <div class="captcha-image-wrapper">
+                <div class="captcha-image" :class="{ loading: loading }">
+                  <!-- 加载状态 -->
+                  <div v-if="loading" class="loading-overlay">
+                    <LoaderIcon class="loading-icon" />
+                    <span>加载中...</span>
+                  </div>
+                  
+                  <!-- 背景图 -->
+                  <img 
+                    v-if="captchaData?.bgImage" 
+                    :src="captchaData.bgImage" 
+                    alt="背景" 
+                    class="bg-image"
+                    @load="onImageLoad"
+                  />
+                  
+                  <!-- 拼图块 -->
+                  <img 
+                    v-if="captchaData?.sliderImage && !loading"
+                    :src="captchaData.sliderImage" 
+                    alt="拼图块" 
+                    class="puzzle-piece"
+                    :class="{ success: verifyStatus === 'success', fail: verifyStatus === 'fail' }"
+                    :style="{ 
+                      left: (sliderX - padding) + 'px', 
+                      top: ((captchaData?.y || 0) - padding) + 'px'
+                    }"
+                  />
+                </div>
+                
+                <!-- 验证状态提示 -->
+                <Transition name="status-fade">
+                  <div v-if="verifyStatus" :class="['verify-status', verifyStatus]">
+                    <CheckCircleIcon v-if="verifyStatus === 'success'" />
+                    <XCircleIcon v-else />
+                    <span>{{ verifyStatus === 'success' ? '验证成功' : '验证失败，请重试' }}</span>
+                  </div>
+                </Transition>
+              </div>
+              
+              <!-- 滑块轨道 -->
+              <div class="slider-track-wrapper">
+                <div 
+                  class="slider-track" 
+                  :class="{ 
+                    dragging: isDragging,
+                    success: verifyStatus === 'success',
+                    fail: verifyStatus === 'fail'
+                  }"
+                >
+                  <div 
+                    class="slider-progress" 
+                    :style="{ width: (sliderX + 25) + 'px' }"
+                  ></div>
+                  
+                  <div 
+                    class="slider-handle" 
+                    :style="{ left: sliderX + 'px' }"
+                    @mousedown.prevent="startDrag"
+                    @touchstart.prevent="startDrag"
+                  >
+                    <ArrowRightIcon v-if="!isDragging && verifyStatus !== 'success'" />
+                    <CheckIcon v-else-if="verifyStatus === 'success'" />
+                    <GripVerticalIcon v-else />
+                  </div>
+                  
+                  <span class="slider-tip" v-if="sliderX === 0 && !isDragging">
+                    <MoveHorizontalIcon />
+                    向右拖动滑块填充拼图
+                  </span>
+                </div>
+              </div>
+              
+              <!-- 底部操作 -->
+              <div class="captcha-footer">
+                <button class="action-btn" @click="refresh" :disabled="loading || verifying">
+                  <RefreshCwIcon :class="{ spinning: loading }" />
+                  换一张
+                </button>
+                <button class="action-btn" @click="handleClose">
+                  <XIcon />
+                  关闭
+                </button>
+              </div>
+            </div>
           </div>
-          <span class="slider-tip" v-if="sliderX === 0">拖动滑块完成验证</span>
-        </div>
-        <div class="captcha-footer">
-          <button class="refresh-btn" @click="refresh" :disabled="loading">
-            <RefreshIcon :class="{ spinning: loading }" />
-            刷新
-          </button>
-        </div>
+        </Transition>
       </div>
-    </div>
-  </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
-import { RefreshCw } from 'lucide-vue-next';
+import { ref, watch, onUnmounted } from 'vue';
+import { 
+  RefreshCw, X, ShieldCheck, ArrowRight, Check, GripVertical, 
+  MoveHorizontal, Loader, CheckCircle, XCircle 
+} from 'lucide-vue-next';
 import { apiGet, apiPost } from '../api/http';
 
-const RefreshIcon = RefreshCw;
+const RefreshCwIcon = RefreshCw;
+const XIcon = X;
+const ShieldCheckIcon = ShieldCheck;
+const ArrowRightIcon = ArrowRight;
+const CheckIcon = Check;
+const GripVerticalIcon = GripVertical;
+const MoveHorizontalIcon = MoveHorizontal;
+const LoaderIcon = Loader;
+const CheckCircleIcon = CheckCircle;
+const XCircleIcon = XCircle;
 
 interface CaptchaData {
   token: string;
@@ -64,22 +147,34 @@ const emit = defineEmits<{
 
 const captchaData = ref<CaptchaData | null>(null);
 const loading = ref(false);
+const verifying = ref(false);
 const sliderX = ref(0);
 const isDragging = ref(false);
 const startX = ref(0);
-const imageRef = ref<HTMLElement | null>(null);
+const verifyStatus = ref<'success' | 'fail' | null>(null);
+
+const bgWidth = 320;
+const pieceSize = 42;
+const radius = 9;
+const padding = Math.ceil(radius * 1.2); // 和后端保持一致
 
 async function loadCaptcha() {
   loading.value = true;
+  verifyStatus.value = null;
+  sliderX.value = 0;
+  
   try {
     captchaData.value = await apiGet<CaptchaData>('/auth/captcha');
-    sliderX.value = 0;
   } catch {
-    // Fallback - skip captcha if API fails
+    // API 失败时跳过验证
     emit('success', '');
   } finally {
     loading.value = false;
   }
+}
+
+function onImageLoad() {
+  // 图片加载完成
 }
 
 function refresh() {
@@ -91,24 +186,29 @@ function handleClose() {
 }
 
 function startDrag(e: MouseEvent | TouchEvent) {
+  if (verifying.value || verifyStatus.value === 'success') return;
+  
   isDragging.value = true;
+  verifyStatus.value = null;
   const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
   startX.value = clientX - sliderX.value;
   
   document.addEventListener('mousemove', onDrag);
   document.addEventListener('mouseup', endDrag);
-  document.addEventListener('touchmove', onDrag);
+  document.addEventListener('touchmove', onDrag, { passive: false });
   document.addEventListener('touchend', endDrag);
 }
 
 function onDrag(e: MouseEvent | TouchEvent) {
   if (!isDragging.value) return;
+  e.preventDefault();
   
   const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
   let newX = clientX - startX.value;
   
   // 限制范围
-  const maxX = 300 - 50; // bgWidth - sliderSize
+  const pieceWidth = pieceSize + padding * 2;
+  const maxX = bgWidth - pieceWidth;
   newX = Math.max(0, Math.min(newX, maxX));
   
   sliderX.value = newX;
@@ -123,8 +223,15 @@ async function endDrag() {
   document.removeEventListener('touchmove', onDrag);
   document.removeEventListener('touchend', endDrag);
   
+  // 如果滑块位置太小，不验证
+  if (sliderX.value < 10) {
+    sliderX.value = 0;
+    return;
+  }
+  
   // 验证
   if (captchaData.value) {
+    verifying.value = true;
     try {
       const res = await apiPost<{ valid: boolean }>('/auth/captcha/verify', {
         token: captchaData.value.token,
@@ -132,14 +239,26 @@ async function endDrag() {
       });
       
       if (res.valid) {
-        emit('success', captchaData.value.token);
+        verifyStatus.value = 'success';
+        setTimeout(() => {
+          emit('success', captchaData.value!.token);
+        }, 600);
       } else {
-        // 验证失败，刷新
-        sliderX.value = 0;
-        await loadCaptcha();
+        verifyStatus.value = 'fail';
+        setTimeout(() => {
+          verifyStatus.value = null;
+          sliderX.value = 0;
+          loadCaptcha();
+        }, 1000);
       }
     } catch {
-      sliderX.value = 0;
+      verifyStatus.value = 'fail';
+      setTimeout(() => {
+        verifyStatus.value = null;
+        sliderX.value = 0;
+      }, 1000);
+    } finally {
+      verifying.value = false;
     }
   }
 }
@@ -147,13 +266,18 @@ async function endDrag() {
 watch(() => props.visible, (val) => {
   if (val) {
     loadCaptcha();
+  } else {
+    // 关闭时重置状态
+    verifyStatus.value = null;
+    sliderX.value = 0;
   }
 });
 
-onMounted(() => {
-  if (props.visible) {
-    loadCaptcha();
-  }
+onUnmounted(() => {
+  document.removeEventListener('mousemove', onDrag);
+  document.removeEventListener('mouseup', endDrag);
+  document.removeEventListener('touchmove', onDrag);
+  document.removeEventListener('touchend', endDrag);
 });
 </script>
 
@@ -161,7 +285,7 @@ onMounted(() => {
 .slider-captcha {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 10000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -170,16 +294,17 @@ onMounted(() => {
 .captcha-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
 }
 
 .captcha-modal {
   position: relative;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  background: var(--bg-container, #fff);
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   overflow: hidden;
-  width: 340px;
+  width: 360px;
 }
 
 .captcha-header {
@@ -187,57 +312,173 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
-  border-bottom: 1px solid #e4e4e7;
-  font-weight: 500;
+  background: linear-gradient(135deg, var(--admin-primary-color, #0052d9) 0%, #003eb3 100%);
+  color: #fff;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.header-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .close-btn {
-  background: none;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.1);
   border: none;
-  font-size: 24px;
-  color: #71717a;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.8);
   cursor: pointer;
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
 }
 
 .close-btn:hover {
-  color: #18181b;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.close-btn svg {
+  width: 18px;
+  height: 18px;
 }
 
 .captcha-body {
   padding: 20px;
 }
 
+/* 图片区域 */
+.captcha-image-wrapper {
+  position: relative;
+  margin-bottom: 16px;
+}
+
 .captcha-image {
   position: relative;
-  width: 300px;
-  height: 180px;
-  border-radius: 8px;
+  width: 320px;
+  height: 160px;
+  border-radius: 12px;
   overflow: hidden;
-  margin-bottom: 16px;
+  background: var(--bg-page, #f5f7fa);
   user-select: none;
+}
+
+.captcha-image.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-page, #f5f7fa);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-secondary, #6b7280);
+  font-size: 14px;
+  z-index: 10;
+}
+
+.loading-icon {
+  width: 32px;
+  height: 32px;
+  animation: spin 1s linear infinite;
+  color: var(--admin-primary-color, #0052d9);
 }
 
 .bg-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
-.slider-image {
+.puzzle-piece {
   position: absolute;
-  width: 50px;
-  height: 50px;
+  width: 60px;
+  height: 60px;
+  filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.3));
   user-select: none;
   pointer-events: none;
+  transition: filter 0.3s;
+}
+
+.puzzle-piece.success {
+  filter: drop-shadow(0 0 8px #10b981);
+}
+
+.puzzle-piece.fail {
+  filter: drop-shadow(0 0 8px #ef4444);
+}
+
+/* 验证状态提示 */
+.verify-status {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.verify-status.success {
+  background: rgba(16, 185, 129, 0.9);
+  color: #fff;
+}
+
+.verify-status.fail {
+  background: rgba(239, 68, 68, 0.9);
+  color: #fff;
+}
+
+.verify-status svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 滑块轨道 */
+.slider-track-wrapper {
+  margin-bottom: 16px;
 }
 
 .slider-track {
   position: relative;
-  height: 44px;
-  background: #f4f4f5;
-  border-radius: 22px;
-  border: 1px solid #e4e4e7;
+  height: 48px;
+  background: var(--bg-page, #f5f7fa);
+  border-radius: 24px;
+  border: 2px solid var(--border-color, #e5e7eb);
+  transition: border-color 0.3s;
+}
+
+.slider-track.dragging {
+  border-color: var(--admin-primary-color, #0052d9);
+}
+
+.slider-track.success {
+  border-color: #10b981;
+}
+
+.slider-track.fail {
+  border-color: #ef4444;
 }
 
 .slider-progress {
@@ -245,78 +486,113 @@ onMounted(() => {
   left: 0;
   top: 0;
   height: 100%;
-  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-  border-radius: 22px;
-  transition: none;
+  background: linear-gradient(90deg, var(--admin-primary-color, #0052d9) 0%, rgba(0, 82, 217, 0.6) 100%);
+  border-radius: 24px;
+  transition: background 0.3s;
+}
+
+.slider-track.success .slider-progress {
+  background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+}
+
+.slider-track.fail .slider-progress {
+  background: linear-gradient(90deg, #ef4444 0%, #f87171 100%);
 }
 
 .slider-handle {
   position: absolute;
-  top: -3px;
-  width: 50px;
-  height: 50px;
+  top: -2px;
+  width: 52px;
+  height: 52px;
   background: #fff;
   border-radius: 50%;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   cursor: grab;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  color: #667eea;
-  transition: transform 0.1s;
+  color: var(--admin-primary-color, #0052d9);
+  transition: transform 0.15s, box-shadow 0.15s;
   user-select: none;
+  z-index: 10;
 }
 
 .slider-handle:hover {
   transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
 }
 
 .slider-handle:active {
   cursor: grabbing;
-  transform: scale(0.95);
+  transform: scale(0.98);
+}
+
+.slider-track.success .slider-handle {
+  color: #10b981;
+}
+
+.slider-track.fail .slider-handle {
+  color: #ef4444;
+}
+
+.slider-handle svg {
+  width: 24px;
+  height: 24px;
 }
 
 .slider-tip {
   position: absolute;
-  left: 50%;
+  left: 60px;
+  right: 20px;
   top: 50%;
-  transform: translate(-50%, -50%);
-  color: #a1a1aa;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-secondary, #6b7280);
   font-size: 13px;
   pointer-events: none;
 }
 
-.captcha-footer {
-  margin-top: 16px;
-  text-align: center;
+.slider-tip svg {
+  width: 16px;
+  height: 16px;
 }
 
-.refresh-btn {
+/* 底部操作 */
+.captcha-footer {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.action-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
   background: transparent;
-  border: 1px solid #e4e4e7;
-  border-radius: 6px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
   font-size: 13px;
-  color: #52525b;
+  color: var(--text-secondary, #6b7280);
   cursor: pointer;
   transition: all 0.2s;
 }
 
-.refresh-btn:hover {
-  background: #f4f4f5;
-  color: #18181b;
+.action-btn:hover {
+  background: var(--bg-page, #f5f7fa);
+  color: var(--text-primary, #1f2937);
+  border-color: var(--admin-primary-color, #0052d9);
 }
 
-.refresh-btn:disabled {
+.action-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.refresh-btn svg {
+.action-btn svg {
   width: 14px;
   height: 14px;
 }
@@ -328,5 +604,45 @@ onMounted(() => {
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+/* 动画 */
+.captcha-fade-enter-active,
+.captcha-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.captcha-fade-enter-from,
+.captcha-fade-leave-to {
+  opacity: 0;
+}
+
+.captcha-scale-enter-active {
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.captcha-scale-leave-active {
+  transition: all 0.2s ease-in;
+}
+
+.captcha-scale-enter-from {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.captcha-scale-leave-to {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.status-fade-enter-active,
+.status-fade-leave-active {
+  transition: all 0.3s ease;
+}
+
+.status-fade-enter-from,
+.status-fade-leave-to {
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px);
 }
 </style>

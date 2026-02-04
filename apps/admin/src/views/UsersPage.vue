@@ -12,14 +12,16 @@
         >
           <template #prefix-icon><SearchIcon class="icon" /></template>
         </t-input>
-        <t-select v-model="roleFilter" placeholder="角色" clearable style="width: 120px" @change="loadUsers">
-          <t-option value="ADMIN" label="管理员" />
-          <t-option value="USER" label="用户" />
-        </t-select>
         <t-select v-model="statusFilter" placeholder="状态" clearable style="width: 120px" @change="loadUsers">
           <t-option value="ACTIVE" label="正常" />
           <t-option value="INACTIVE" label="未激活" />
           <t-option value="BANNED" label="已禁用" />
+        </t-select>
+        <t-select v-model="organizationFilter" placeholder="组织" clearable style="width: 150px" @change="loadUsers">
+          <t-option v-for="org in flatOrganizations" :key="org.id" :value="org.id" :label="'　'.repeat(org.level) + org.name" />
+        </t-select>
+        <t-select v-model="groupFilter" placeholder="角色" clearable style="width: 120px" @change="loadUsers">
+          <t-option v-for="g in userGroups" :key="g.id" :value="g.id" :label="g.name" />
         </t-select>
         <div class="spacer"></div>
         <t-button theme="primary" @click="openCreate">
@@ -43,10 +45,11 @@
         <template #avatar="{ row }">
           <t-avatar size="small">{{ row.name?.[0] || row.email[0] }}</t-avatar>
         </template>
-        <template #role="{ row }">
-          <t-tag :theme="row.role === 'ADMIN' ? 'primary' : 'default'" variant="light">
-            {{ row.role === 'ADMIN' ? '管理员' : '用户' }}
-          </t-tag>
+        <template #organization="{ row }">
+          {{ row.organization?.name || '-' }}
+        </template>
+        <template #group="{ row }">
+          {{ row.group?.name || '-' }}
         </template>
         <template #status="{ row }">
           <t-tag :theme="statusTheme(row.status)" variant="light">{{ statusLabel(row.status) }}</t-tag>
@@ -85,17 +88,21 @@
         <t-form-item v-if="editingUser" label="新密码" name="password">
           <t-input v-model="form.password" type="password" placeholder="留空则不修改" />
         </t-form-item>
-        <t-form-item label="角色" name="role">
-          <t-select v-model="form.role">
-            <t-option value="USER" label="用户" />
-            <t-option value="ADMIN" label="管理员" />
-          </t-select>
-        </t-form-item>
         <t-form-item label="状态" name="status">
           <t-select v-model="form.status">
             <t-option value="ACTIVE" label="正常" />
             <t-option value="INACTIVE" label="未激活" />
             <t-option value="BANNED" label="已禁用" />
+          </t-select>
+        </t-form-item>
+        <t-form-item label="组织" name="organizationId">
+          <t-select v-model="form.organizationId" clearable placeholder="选择组织">
+            <t-option v-for="org in flatOrganizations" :key="org.id" :value="org.id" :label="'　'.repeat(org.level) + org.name" />
+          </t-select>
+        </t-form-item>
+        <t-form-item label="角色" name="groupId">
+          <t-select v-model="form.groupId" clearable placeholder="选择角色">
+            <t-option v-for="g in userGroups" :key="g.id" :value="g.id" :label="g.name" />
           </t-select>
         </t-form-item>
       </t-form>
@@ -122,6 +129,21 @@ interface User {
   lastLoginAt: string | null;
   createdAt: string;
   updatedAt: string;
+  organization?: { id: string; name: string } | null;
+  group?: { id: string; name: string } | null;
+}
+
+interface Organization {
+  id: string;
+  name: string;
+  level: number;
+  children?: Organization[];
+}
+
+interface UserGroup {
+  id: string;
+  name: string;
+  code: string;
 }
 
 interface UserListResponse {
@@ -139,8 +161,28 @@ const total = ref(0);
 const page = ref(1);
 const pageSize = ref(10);
 const search = ref('');
-const roleFilter = ref<string>('');
 const statusFilter = ref<string>('');
+const organizationFilter = ref<string>('');
+const groupFilter = ref<string>('');
+
+// Organization and group options
+const organizations = ref<Organization[]>([]);
+const userGroups = ref<UserGroup[]>([]);
+
+// Flatten organization tree for select
+const flatOrganizations = computed(() => {
+  const result: Organization[] = [];
+  const flatten = (items: Organization[]) => {
+    for (const item of items) {
+      result.push(item);
+      if (item.children?.length) {
+        flatten(item.children);
+      }
+    }
+  };
+  flatten(organizations.value);
+  return result;
+});
 
 const dialogVisible = ref(false);
 const editingUser = ref<User | null>(null);
@@ -148,15 +190,17 @@ const form = reactive({
   email: '',
   name: '',
   password: '',
-  role: 'USER' as 'ADMIN' | 'USER',
-  status: 'ACTIVE' as 'ACTIVE' | 'INACTIVE' | 'BANNED'
+  status: 'ACTIVE' as 'ACTIVE' | 'INACTIVE' | 'BANNED',
+  organizationId: null as string | null,
+  groupId: null as string | null
 });
 
 const columns = [
   { colKey: 'avatar', title: '', width: 60 },
   { colKey: 'email', title: '邮箱', ellipsis: true },
   { colKey: 'name', title: '姓名', width: 120 },
-  { colKey: 'role', title: '角色', width: 100 },
+  { colKey: 'organization', title: '组织', width: 120 },
+  { colKey: 'group', title: '角色', width: 100 },
   { colKey: 'status', title: '状态', width: 100 },
   { colKey: 'createdAt', title: '创建时间', width: 160 },
   { colKey: 'actions', title: '操作', width: 140 }
@@ -196,8 +240,9 @@ async function loadUsers() {
     params.set('page', String(page.value));
     params.set('pageSize', String(pageSize.value));
     if (search.value) params.set('search', search.value);
-    if (roleFilter.value) params.set('role', roleFilter.value);
     if (statusFilter.value) params.set('status', statusFilter.value);
+    if (organizationFilter.value) params.set('organizationId', organizationFilter.value);
+    if (groupFilter.value) params.set('groupId', groupFilter.value);
 
     const res = await apiGet<UserListResponse>(`/users?${params.toString()}`);
     users.value = res.items;
@@ -207,6 +252,20 @@ async function loadUsers() {
   } finally {
     loading.value = false;
   }
+}
+
+async function loadOrganizations() {
+  try {
+    const res = await apiGet<Organization[]>('/organization/tree');
+    organizations.value = res;
+  } catch {}
+}
+
+async function loadUserGroups() {
+  try {
+    const res = await apiGet<{ items: UserGroup[] }>('/user-group?pageSize=100');
+    userGroups.value = res.items;
+  } catch {}
 }
 
 function onPageChange(pageInfo: { current: number; pageSize: number }) {
@@ -220,8 +279,9 @@ function openCreate() {
   form.email = '';
   form.name = '';
   form.password = '';
-  form.role = 'USER';
   form.status = 'ACTIVE';
+  form.organizationId = null;
+  form.groupId = null;
   dialogVisible.value = true;
 }
 
@@ -230,8 +290,9 @@ function openEdit(user: User) {
   form.email = user.email;
   form.name = user.name || '';
   form.password = '';
-  form.role = user.role;
   form.status = user.status;
+  form.organizationId = user.organization?.id || null;
+  form.groupId = user.group?.id || null;
   dialogVisible.value = true;
 }
 
@@ -242,8 +303,9 @@ async function saveUser() {
       const data: any = {
         email: form.email,
         name: form.name || null,
-        role: form.role,
-        status: form.status
+        status: form.status,
+        organizationId: form.organizationId,
+        groupId: form.groupId
       };
       if (form.password) data.password = form.password;
       await apiPatch(`/users/${editingUser.value.id}`, data);
@@ -253,8 +315,9 @@ async function saveUser() {
         email: form.email,
         name: form.name || null,
         password: form.password,
-        role: form.role,
-        status: form.status
+        status: form.status,
+        organizationId: form.organizationId,
+        groupId: form.groupId
       });
       MessagePlugin.success('创建成功');
     }
@@ -278,6 +341,8 @@ async function deleteUser(id: string) {
 }
 
 loadUsers();
+loadOrganizations();
+loadUserGroups();
 </script>
 
 <style scoped>

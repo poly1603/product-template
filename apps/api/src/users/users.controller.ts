@@ -24,6 +24,8 @@ export class UsersController {
     @Query('search') search?: string,
     @Query('role') role?: 'ADMIN' | 'USER',
     @Query('status') status?: 'ACTIVE' | 'INACTIVE' | 'BANNED',
+    @Query('organizationId') organizationId?: string,
+    @Query('groupId') groupId?: string,
     @Query('sortBy') sortBy?: string,
     @Query('sortOrder') sortOrder?: 'asc' | 'desc'
   ) {
@@ -33,6 +35,8 @@ export class UsersController {
       search,
       role,
       status,
+      organizationId,
+      groupId,
       sortBy,
       sortOrder
     };

@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router';
 import LoginPage from '../views/LoginPage.vue';
 import DashboardPage from '../views/DashboardPage.vue';
 import UsersPage from '../views/UsersPage.vue';
+import OrganizationsPage from '../views/OrganizationsPage.vue';
+import UserGroupsPage from '../views/UserGroupsPage.vue';
 import SiteSettingsPage from '../views/SiteSettingsPage.vue';
 import PortalConfigPage from '../views/PortalConfigPage.vue';
 import AppConfigPage from '../views/AppConfigPage.vue';
@@ -16,6 +18,8 @@ const router = createRouter({
     { path: '/login', name: 'login', component: LoginPage },
     { path: '/', name: 'dashboard', component: DashboardPage },
     { path: '/users', name: 'users', component: UsersPage },
+    { path: '/organizations', name: 'organizations', component: OrganizationsPage },
+    { path: '/user-groups', name: 'user-groups', component: UserGroupsPage },
     { path: '/releases', name: 'releases', component: ReleasesPage },
     { path: '/docs', name: 'docs-manage', component: DocsManagePage },
     { path: '/menus', name: 'menus', component: MenusPage },

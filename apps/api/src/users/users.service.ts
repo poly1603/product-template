@@ -13,6 +13,8 @@ export interface UserListQuery {
   search?: string;
   role?: UserRole;
   status?: UserStatus;
+  organizationId?: string;
+  groupId?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
 }
@@ -23,6 +25,8 @@ export interface CreateUserDto {
   name?: string;
   role?: UserRole;
   status?: UserStatus;
+  organizationId?: string;
+  groupId?: string;
 }
 
 export interface UpdateUserDto {
@@ -32,6 +36,8 @@ export interface UpdateUserDto {
   role?: UserRole;
   status?: UserStatus;
   avatar?: string;
+  organizationId?: string | null;
+  groupId?: string | null;
 }
 
 @Injectable()
@@ -45,6 +51,8 @@ export class UsersService {
       search,
       role,
       status,
+      organizationId,
+      groupId,
       sortBy = 'createdAt',
       sortOrder = 'desc'
     } = query;
@@ -66,6 +74,14 @@ export class UsersService {
       where.status = status;
     }
 
+    if (organizationId) {
+      where.organizationId = organizationId;
+    }
+
+    if (groupId) {
+      where.groupId = groupId;
+    }
+
     const [total, items] = await Promise.all([
       this.prisma.user.count({ where }),
       this.prisma.user.findMany({
@@ -79,7 +95,13 @@ export class UsersService {
           status: true,
           lastLoginAt: true,
           createdAt: true,
-          updatedAt: true
+          updatedAt: true,
+          organization: {
+            select: { id: true, name: true }
+          },
+          group: {
+            select: { id: true, name: true }
+          }
         },
         orderBy: { [sortBy]: sortOrder },
         skip: (page - 1) * pageSize,
@@ -113,7 +135,9 @@ export class UsersService {
         passwordHash,
         name: dto.name,
         role: dto.role ?? 'USER',
-        status: dto.status ?? 'ACTIVE'
+        status: dto.status ?? 'ACTIVE',
+        organizationId: dto.organizationId,
+        groupId: dto.groupId
       },
       select: {
         id: true,
@@ -121,7 +145,13 @@ export class UsersService {
         name: true,
         role: true,
         status: true,
-        createdAt: true
+        createdAt: true,
+        organization: {
+          select: { id: true, name: true }
+        },
+        group: {
+          select: { id: true, name: true }
+        }
       }
     });
 
@@ -152,6 +182,18 @@ export class UsersService {
     if (dto.password) {
       data.passwordHash = await bcrypt.hash(dto.password, 10);
     }
+    // Handle organizationId
+    if (dto.organizationId === null) {
+      data.organization = { disconnect: true };
+    } else if (dto.organizationId) {
+      data.organization = { connect: { id: dto.organizationId } };
+    }
+    // Handle groupId
+    if (dto.groupId === null) {
+      data.group = { disconnect: true };
+    } else if (dto.groupId) {
+      data.group = { connect: { id: dto.groupId } };
+    }
 
     return this.prisma.user.update({
       where: { id },
@@ -163,7 +205,13 @@ export class UsersService {
         avatar: true,
         role: true,
         status: true,
-        updatedAt: true
+        updatedAt: true,
+        organization: {
+          select: { id: true, name: true }
+        },
+        group: {
+          select: { id: true, name: true }
+        }
       }
     });
   }

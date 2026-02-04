@@ -9,6 +9,8 @@ import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from './config/config.module';
 import { UploadModule } from './upload/upload.module';
+import { OrganizationModule } from './organization/organization.module';
+import { UserGroupModule } from './user-group/user-group.module';
 
 @Module({
   imports: [
@@ -23,7 +25,9 @@ import { UploadModule } from './upload/upload.module';
     UsersModule,
     AuthModule,
     ConfigModule,
-    UploadModule
+    UploadModule,
+    OrganizationModule,
+    UserGroupModule
   ]
 })
 export class AppModule {}
