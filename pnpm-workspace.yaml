@@ -1,0 +1,20 @@
+packages:
+  - apps/*
+  - packages/*
+
+ignoredBuiltDependencies:
+  - '@nestjs/core'
+  - '@prisma/client'
+  - '@scarf/scarf'
+  - esbuild
+
+onlyBuiltDependencies:
+  - '@parcel/watcher'
+  - '@prisma/engines'
+  - '@railway/cli'
+  - netlify-cli
+  - node-pty
+  - prisma
+  - sharp
+  - unix-dgram
+  - workerd

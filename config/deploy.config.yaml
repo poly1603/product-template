@@ -1,0 +1,160 @@
+# Deployment Configuration
+# ========================
+# Three deployment modes are supported:
+# 1. private-server  - Deploy to private server(s) using Docker
+# 2. railway-full    - Deploy full stack (API + MySQL + Redis + Web) to Railway
+# 3. hybrid          - Deploy API to Railway, static assets to Vercel/Netlify/Cloudflare
+#
+# Multi-environment support:
+# - Use --env <name> to select environment (staging, prod, etc.)
+# - Each environment can override mode, targets, and other settings
+# - Default environment is "prod" if not specified
+
+# Default settings (can be overridden per environment)
+defaultEnv: "prod"
+mode: "railway-full"
+activeTarget: "local-server"
+staticPlatform: "vercel"
+
+# ============================================
+# Environment-specific configurations
+# ============================================
+environments:
+  staging:
+    mode: "railway-full"
+    apiUrl: ""
+    # Override targets for staging
+    targets:
+      railway:
+        projectName: "product-template-staging"
+        # Use separate Railway project for staging
+        projectId: ""
+
+  prod:
+    mode: "railway-full"
+    apiUrl: ""
+    # Production uses the main targets defined below
+
+  # Local development deployment (for testing docker-compose locally)
+  local:
+    mode: "private-server"
+    activeTarget: "local-server"
+    apiUrl: "http://localhost:3000"
+
+targets:
+  # ============================================
+  # Private Server Targets (Mode: private-server)
+  # ============================================
+  
+  # All-in-one deployment (API + Admin + Portal)
+  local-server:
+    type: "ssh"
+    host: "your.server.example"
+    port: 22
+    user: "root"
+    path: "/opt/product-template"
+    docker: true
+    composeFile: "infra/prod/docker-compose.yml"
+
+  # Separate server for API only (with MySQL + Redis)
+  private-server-api:
+    type: "ssh"
+    host: "api.your.server.example"
+    port: 22
+    user: "root"
+    path: "/opt/product-template"
+    docker: true
+    composeFile: "infra/prod/docker-compose.api.yml"
+
+  # Separate server for Admin
+  private-server-admin:
+    type: "ssh"
+    host: "admin.your.server.example"
+    port: 22
+    user: "root"
+    path: "/opt/product-template"
+    docker: true
+    composeFile: "infra/prod/docker-compose.admin.yml"
+
+  # Separate server for Portal
+  private-server-portal:
+    type: "ssh"
+    host: "portal.your.server.example"
+    port: 22
+    user: "root"
+    path: "/opt/product-template"
+    docker: true
+    composeFile: "infra/prod/docker-compose.portal.yml"
+
+  # ============================================
+  # Railway Target (Mode: railway-full, hybrid)
+  # ============================================
+  railway:
+    type: "railway"
+    tokenEnv: "RAILWAY_TOKEN"
+    # Project ID will be auto-populated after first deployment
+    # Or create project manually at railway.app and paste ID here
+    projectId: ""
+    projectName: "product-template"
+    services:
+      api: "api"
+      web: "web"
+    # Plugins to add (MySQL and Redis)
+    plugins:
+      mysql: true
+      redis: true
+
+  # ============================================
+  # Static Hosting Targets (Mode: hybrid)
+  # ============================================
+  
+  vercel:
+    type: "vercel"
+    tokenEnv: "VERCEL_TOKEN"
+    orgId: ""
+    projects:
+      portal:
+        projectId: ""
+        dir: "apps/portal"
+      admin:
+        projectId: ""
+        dir: "apps/admin"
+
+  netlify:
+    type: "netlify"
+    siteId: ""
+    tokenEnv: "NETLIFY_AUTH_TOKEN"
+    projects:
+      portal:
+        siteId: ""
+        dir: "apps/portal/dist"
+      admin:
+        siteId: ""
+        dir: "apps/admin/dist"
+
+  cloudflare-pages:
+    type: "cloudflare-pages"
+    tokenEnv: "CLOUDFLARE_API_TOKEN"
+    accountId: ""
+    projects:
+      portal:
+        projectName: "product-template-portal"
+        dir: "apps/portal/dist"
+      admin:
+        projectName: "product-template-admin"
+        dir: "apps/admin/dist"
+
+  # ============================================
+  # Legacy/Other Targets
+  # ============================================
+  
+  render:
+    type: "render"
+    tokenEnv: "RENDER_API_KEY"
+    services:
+      api:
+        serviceId: ""
+
+  fly-io:
+    type: "fly"
+    appName: ""

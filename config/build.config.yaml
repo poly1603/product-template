@@ -1,0 +1,9 @@
+mode: "traditional"
+
+docker:
+  enabled: true
+  composeFile: "infra/docker/docker-compose.prod.yml"
+
+flutter:
+  targets:
+    - "web"

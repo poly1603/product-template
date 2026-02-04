@@ -1,0 +1,75 @@
+# Workspace Configuration
+# =======================
+# This file contains shared configuration for dev, build, and deploy scripts.
+# Environment variables are organized by environment name (local, staging, prod, etc.)
+
+ports:
+  api: 3000
+  portal: 5173
+  admin: 5174
+
+# ============================================
+# Environment Configurations
+# ============================================
+# Each environment defines:
+# - apiBaseUrl: Base URL for API calls (used in frontend builds)
+# - databaseUrl: MySQL connection string
+# - redisUrl: Redis connection string
+# - jwtAccessSecret/jwtRefreshSecret: JWT secrets
+#
+# Usage:
+#   pnpm dev --env local      (default for dev)
+#   pnpm build --env staging
+#   pnpm build --env prod     (default for build)
+#   pnpm deploy:run --env staging
+#   pnpm deploy:run --env prod (default for deploy)
+
+envs:
+  # Local development (default for: pnpm dev)
+  local:
+    apiBaseUrl: "http://localhost:3000"
+    databaseUrl: "mysql://root:root123@localhost:3306/app"
+    redisUrl: "redis://localhost:6379"
+    jwtAccessSecret: "dev-access-secret"
+    jwtRefreshSecret: "dev-refresh-secret"
+
+  # Docker development (used when running infra via docker-compose)
+  docker:
+    apiBaseUrl: "/api"
+    databaseUrl: "mysql://root:root123@mysql:3306/app"
+    redisUrl: "redis://redis:6379"
+    jwtAccessSecret: "docker-access-secret"
+    jwtRefreshSecret: "docker-refresh-secret"
+
+  # Staging environment
+  staging:
+    apiBaseUrl: "https://staging-api.example.com"
+    databaseUrl: "mysql://root:swimly1990.@60.205.110.179:3306/app"
+    redisUrl: "redis://:swimly1990.@60.205.110.179:6379"
+    jwtAccessSecret: "staging-access-secret-change-me"
+    jwtRefreshSecret: "staging-refresh-secret-change-me"
+
+  # Production environment (default for: pnpm build, pnpm deploy:run)
+  prod:
+    apiBaseUrl: "https://api.example.com"
+    databaseUrl: "mysql://root:swimly1990.@60.205.110.179:3306/app"
+    redisUrl: "redis://:swimly1990.@60.205.110.179:6379"
+    jwtAccessSecret: "prod-access-secret-change-me"
+    jwtRefreshSecret: "prod-refresh-secret-change-me"
+
+dev:
+  host: true
+  open:
+    portal: true
+    admin: true
+    apiDocs: false
+
+flutter:
+  defaultDevice:
+    platform: "web"
+    deviceId: "chrome"
+  watch:
+    debounceMs: 250
+
+infra:
+  useDockerForDev: true

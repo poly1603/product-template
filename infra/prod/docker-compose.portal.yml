@@ -1,0 +1,12 @@
+services:
+  portal:
+    build:
+      context: ../..
+      dockerfile: infra/prod/portal.Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+    environment:
+      PORT: "80"
+    ports:
+      - "${PORTAL_PORT:-8080}:80"
+    restart: unless-stopped
