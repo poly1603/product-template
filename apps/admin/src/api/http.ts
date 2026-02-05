@@ -1,11 +1,41 @@
 import { getApiBaseUrl } from '../runtime-config';
-import { getAccessToken } from './auth';
+import { getAccessToken, clearAuth } from './auth';
 
-export type HttpError = {
+/**
+ * API 响应格式
+ */
+export interface ApiResponse<T = any> {
+  code: number;
+  data: T;
+  message: string;
+  timestamp: number;
+  errors?: any[];
+}
+
+/**
+ * HTTP 错误
+ */
+export interface HttpError {
+  code: number;
   status: number;
   message: string;
-};
+  errors?: any[];
+}
 
+/**
+ * 错误码常量
+ */
+export const ErrorCodes = {
+  SUCCESS: 0,
+  UNAUTHORIZED: 2000,
+  TOKEN_EXPIRED: 2002,
+  TOKEN_INVALID: 2003,
+  FORBIDDEN: 2004,
+} as const;
+
+/**
+ * 发送 API 请求
+ */
 export async function apiRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
   const base = getApiBaseUrl();
   const token = getAccessToken();
@@ -20,20 +50,48 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
     body: body ? JSON.stringify(body) : undefined
   });
 
-  if (!res.ok) {
-    const msg = await res.text();
-    const err: HttpError = { status: res.status, message: msg || `http_${res.status}` };
+  // 解析响应
+  let json: ApiResponse<T>;
+  try {
+    json = await res.json();
+  } catch {
+    const err: HttpError = { 
+      code: 9000, 
+      status: res.status, 
+      message: `HTTP ${res.status}` 
+    };
     throw err;
   }
 
-  return (await res.json()) as T;
+  // 检查是否需要重新登录
+  if (json.code === ErrorCodes.UNAUTHORIZED || 
+      json.code === ErrorCodes.TOKEN_EXPIRED || 
+      json.code === ErrorCodes.TOKEN_INVALID) {
+    clearAuth();
+    window.location.href = '/login';
+    const err: HttpError = { code: json.code, status: 401, message: json.message };
+    throw err;
+  }
+
+  // 检查业务错误
+  if (json.code !== ErrorCodes.SUCCESS) {
+    const err: HttpError = { 
+      code: json.code, 
+      status: res.status, 
+      message: json.message,
+      errors: json.errors
+    };
+    throw err;
+  }
+
+  return json.data;
 }
 
 export async function apiGet<T>(path: string): Promise<T> {
   return await apiRequest<T>('GET', path);
 }
 
-export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return await apiRequest<T>('POST', path, body);
 }
 
@@ -47,4 +105,14 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
 
 export async function apiDelete<T>(path: string): Promise<T> {
   return await apiRequest<T>('DELETE', path);
+}
+
+/**
+ * 获取错误消息
+ */
+export function getErrorMessage(error: unknown): string {
+  if (error && typeof error === 'object') {
+    if ('message' in error) return String((error as any).message);
+  }
+  return '操作失败，请稍后重试';
 }

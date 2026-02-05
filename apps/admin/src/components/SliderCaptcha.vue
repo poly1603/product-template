@@ -59,35 +59,35 @@
               </div>
               
               <!-- 滑块轨道 -->
-              <div class="slider-track-wrapper">
-                <div 
-                  class="slider-track" 
-                  :class="{ 
-                    dragging: isDragging,
-                    success: verifyStatus === 'success',
-                    fail: verifyStatus === 'fail'
-                  }"
-                >
+              <div 
+                class="slider-track-wrapper"
+                :class="{ 
+                  dragging: isDragging,
+                  success: verifyStatus === 'success',
+                  fail: verifyStatus === 'fail'
+                }"
+              >
+                <div class="slider-track">
                   <div 
                     class="slider-progress" 
-                    :style="{ width: (sliderX + 25) + 'px' }"
+                    :style="{ width: (sliderX + 24) + 'px' }"
                   ></div>
-                  
-                  <div 
-                    class="slider-handle" 
-                    :style="{ left: sliderX + 'px' }"
-                    @mousedown.prevent="startDrag"
-                    @touchstart.prevent="startDrag"
-                  >
-                    <ArrowRightIcon v-if="!isDragging && verifyStatus !== 'success'" />
-                    <CheckIcon v-else-if="verifyStatus === 'success'" />
-                    <GripVerticalIcon v-else />
-                  </div>
                   
                   <span class="slider-tip" v-if="sliderX === 0 && !isDragging">
                     <MoveHorizontalIcon />
                     向右拖动滑块填充拼图
                   </span>
+                </div>
+                
+                <div 
+                  class="slider-handle" 
+                  :style="{ left: (sliderX + 4) + 'px' }"
+                  @mousedown.prevent="startDrag"
+                  @touchstart.prevent="startDrag"
+                >
+                  <ArrowRightIcon v-if="!isDragging && verifyStatus !== 'success'" />
+                  <CheckIcon v-else-if="verifyStatus === 'success'" />
+                  <GripVerticalIcon v-else />
                 </div>
               </div>
               
@@ -457,27 +457,30 @@ onUnmounted(() => {
 
 /* 滑块轨道 */
 .slider-track-wrapper {
+  position: relative;
   margin-bottom: 16px;
+  height: 48px;
 }
 
 .slider-track {
-  position: relative;
-  height: 48px;
+  position: absolute;
+  inset: 0;
   background: var(--bg-page, #f5f7fa);
   border-radius: 24px;
   border: 2px solid var(--border-color, #e5e7eb);
   transition: border-color 0.3s;
+  overflow: hidden;
 }
 
-.slider-track.dragging {
+.slider-track-wrapper.dragging .slider-track {
   border-color: var(--admin-primary-color, #0052d9);
 }
 
-.slider-track.success {
+.slider-track-wrapper.success .slider-track {
   border-color: #10b981;
 }
 
-.slider-track.fail {
+.slider-track-wrapper.fail .slider-track {
   border-color: #ef4444;
 }
 
@@ -491,53 +494,59 @@ onUnmounted(() => {
   transition: background 0.3s;
 }
 
-.slider-track.success .slider-progress {
+.slider-track-wrapper.success .slider-progress {
   background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
 }
 
-.slider-track.fail .slider-progress {
+.slider-track-wrapper.fail .slider-progress {
   background: linear-gradient(90deg, #ef4444 0%, #f87171 100%);
 }
 
 .slider-handle {
   position: absolute;
-  top: -2px;
-  width: 52px;
-  height: 52px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
   background: #fff;
   border-radius: 50%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   cursor: grab;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--admin-primary-color, #0052d9);
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: box-shadow 0.15s, border-color 0.15s;
   user-select: none;
   z-index: 10;
+  border: 3px solid transparent;
 }
 
 .slider-handle:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .slider-handle:active {
   cursor: grabbing;
-  transform: scale(0.98);
 }
 
-.slider-track.success .slider-handle {
+.slider-track-wrapper.dragging .slider-handle {
+  border-color: var(--admin-primary-color, #0052d9);
+}
+
+.slider-track-wrapper.success .slider-handle {
   color: #10b981;
+  border-color: #10b981;
 }
 
-.slider-track.fail .slider-handle {
+.slider-track-wrapper.fail .slider-handle {
   color: #ef4444;
+  border-color: #ef4444;
 }
 
 .slider-handle svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 
 .slider-tip {

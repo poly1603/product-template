@@ -232,12 +232,12 @@ onMounted(refresh);
 .header-content h1 {
   font-size: 24px;
   font-weight: 600;
-  color: #18181b;
+  color: var(--text-primary);
   margin: 0 0 4px 0;
 }
 
 .header-content p {
-  color: #71717a;
+  color: var(--text-secondary);
   margin: 0;
   font-size: 14px;
 }
@@ -245,20 +245,21 @@ onMounted(refresh);
 .btn-icon {
   width: 40px;
   height: 40px;
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  background: #fff;
+  background: var(--bg-container);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #71717a;
+  color: var(--text-secondary);
   transition: all 0.15s;
 }
 
 .btn-icon:hover {
-  background: #f4f4f5;
-  color: #18181b;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  border-color: var(--admin-primary-color);
 }
 
 .btn-icon:disabled {
@@ -288,24 +289,30 @@ onMounted(refresh);
 }
 
 .stat-card {
-  background: #fff;
-  border: 1px solid #e4e4e7;
+  background: var(--bg-container);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 20px;
   display: flex;
   align-items: center;
   gap: 16px;
+  transition: all 0.2s;
+}
+
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .stat-icon {
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: #f4f4f5;
+  background: var(--bg-page);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #71717a;
+  color: var(--text-secondary);
 }
 
 .stat-icon svg {
@@ -314,29 +321,29 @@ onMounted(refresh);
 }
 
 .stat-icon.success {
-  background: #dcfce7;
-  color: #16a34a;
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
 }
 
 .stat-icon.warning {
-  background: #fef3c7;
-  color: #d97706;
+  background: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
 }
 
 .stat-icon.danger {
-  background: #fee2e2;
-  color: #dc2626;
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
 }
 
 .stat-value {
   font-size: 24px;
   font-weight: 600;
-  color: #18181b;
+  color: var(--text-primary);
 }
 
 .stat-label {
   font-size: 13px;
-  color: #71717a;
+  color: var(--text-secondary);
   margin-top: 2px;
 }
 
@@ -347,8 +354,8 @@ onMounted(refresh);
 }
 
 .card {
-  background: #fff;
-  border: 1px solid #e4e4e7;
+  background: var(--bg-container);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 20px;
 }
@@ -363,14 +370,14 @@ onMounted(refresh);
 .card-header h3 {
   font-size: 15px;
   font-weight: 600;
-  color: #18181b;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .card-icon {
   width: 20px;
   height: 20px;
-  color: #71717a;
+  color: var(--admin-primary-color);
 }
 
 .quick-actions {
@@ -384,20 +391,21 @@ onMounted(refresh);
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  background: #fff;
-  color: #18181b;
+  background: var(--bg-container);
+  color: var(--text-primary);
   font-size: 14px;
   cursor: pointer;
   transition: all 0.15s;
   width: 100%;
+  text-align: left;
 }
 
 .action-btn svg {
   width: 18px;
   height: 18px;
-  color: #71717a;
+  color: var(--text-secondary);
 }
 
 .action-btn span {

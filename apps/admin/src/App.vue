@@ -286,7 +286,7 @@ function onUserMenuClick(data: { value: string }) {
     userLogout();
     router.push('/login');
   } else if (data.value === 'profile') {
-    // TODO: 跳转个人信息页
+    router.push('/profile');
   }
 }
 

@@ -10,6 +10,7 @@ import AppConfigPage from '../views/AppConfigPage.vue';
 import ReleasesPage from '../views/ReleasesPage.vue';
 import DocsManagePage from '../views/DocsManagePage.vue';
 import MenusPage from '../views/MenusPage.vue';
+import ProfilePage from '../views/ProfilePage.vue';
 import { getAccessToken } from '../api/auth';
 
 const router = createRouter({
@@ -17,6 +18,7 @@ const router = createRouter({
   routes: [
     { path: '/login', name: 'login', component: LoginPage },
     { path: '/', name: 'dashboard', component: DashboardPage },
+    { path: '/profile', name: 'profile', component: ProfilePage },
     { path: '/users', name: 'users', component: UsersPage },
     { path: '/organizations', name: 'organizations', component: OrganizationsPage },
     { path: '/user-groups', name: 'user-groups', component: UserGroupsPage },
