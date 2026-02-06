@@ -1,0 +1,52 @@
+// ============================================
+// App Configuration (Mobile app settings)
+// ============================================
+
+model AppConfig {
+  id        String   @id @default(cuid())
+  
+  // Basic Info
+  appName         String  @default("App")
+  appDescription  String? @db.Text
+  appIcon         String?
+  
+  // Version Info
+  currentVersion  String  @default("1.0.0")
+  minVersion      String  @default("1.0.0")
+  forceUpdate     Boolean @default(false)
+  updateMessage   String? @db.Text
+  
+  // Download Links
+  androidUrl      String?
+  iosUrl          String?
+  webUrl          String?
+  
+  // Feature Flags
+  maintenanceMode Boolean @default(false)
+  maintenanceMsg  String? @db.Text
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================
+// App Release (Version management)
+// ============================================
+
+model AppRelease {
+  id          String   @id @default(cuid())
+  version     String   // 1.0.0, 1.1.0, etc.
+  platform    String   // android, ios, all
+  downloadUrl String   @db.Text
+  fileSize    String?  // 25.6 MB
+  releaseNote String   @db.Text // Changelog in markdown
+  isLatest    Boolean  @default(false)
+  isForced    Boolean  @default(false) // Force update
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([platform])
+  @@index([isLatest])
+  @@index([publishedAt])
+}

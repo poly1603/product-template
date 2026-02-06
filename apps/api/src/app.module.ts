@@ -2,16 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule as NestConfigModule } from '@nestjs/config';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
-import { CommonModule } from './common/common.module';
-import { PrismaModule } from './prisma/prisma.module';
-import { RedisModule } from './redis/redis.module';
+import { ServerCommonModule, ProductModuleLoader } from '@product/server-common';
 import { HealthModule } from './health/health.module';
-import { UsersModule } from './users/users.module';
-import { AuthModule } from './auth/auth.module';
-import { ConfigModule } from './config/config.module';
-import { UploadModule } from './upload/upload.module';
-import { OrganizationModule } from './organization/organization.module';
-import { UserGroupModule } from './user-group/user-group.module';
+import productConfig from './product.config';
 
 @Module({
   imports: [
@@ -20,16 +13,9 @@ import { UserGroupModule } from './user-group/user-group.module';
       rootPath: join(process.cwd(), 'uploads'),
       serveRoot: '/uploads',
     }),
-    CommonModule,
-    PrismaModule,
-    RedisModule,
+    ServerCommonModule,
     HealthModule,
-    UsersModule,
-    AuthModule,
-    ConfigModule,
-    UploadModule,
-    OrganizationModule,
-    UserGroupModule
-  ]
+    ProductModuleLoader.forRoot(productConfig),
+  ],
 })
 export class AppModule {}

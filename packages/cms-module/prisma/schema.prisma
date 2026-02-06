@@ -1,0 +1,68 @@
+// ============================================
+// Portal Configuration (Portal page content)
+// ============================================
+
+model PortalConfig {
+  id        String   @id @default(cuid())
+  
+  // Hero Section
+  heroTitle       String  @default("Welcome")
+  heroSubtitle    String? @db.Text
+  heroPrimaryBtn  String  @default("Get Started")
+  heroPrimaryUrl  String  @default("#")
+  heroSecondaryBtn String?
+  heroSecondaryUrl String?
+  
+  // Features Section
+  featuresEnabled Boolean @default(true)
+  featuresTitle   String  @default("Features")
+  featuresData    String  @db.Text // JSON array of features
+  
+  // About Section
+  aboutEnabled    Boolean @default(true)
+  aboutTitle      String  @default("About")
+  aboutContent    String? @db.Text
+  
+  // Footer
+  footerText      String  @default("© 2024 Product Template")
+  footerLinks     String? @db.Text // JSON array of links
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================
+// Doc Page (Documentation)
+// ============================================
+
+model DocPage {
+  id        String   @id @default(cuid())
+  slug      String   @unique // URL path: getting-started, api-reference
+  title     String
+  content   String   @db.LongText // Markdown content
+  sortOrder Int      @default(0)
+  isPublished Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isPublished])
+  @@index([sortOrder])
+}
+
+// ============================================
+// Navigation Menu (Portal menu items)
+// ============================================
+
+model NavMenu {
+  id        String   @id @default(cuid())
+  label     String   // 显示文字
+  url       String   // 链接地址
+  target    String   @default("_self") // _self, _blank
+  sortOrder Int      @default(0)
+  isEnabled Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isEnabled])
+  @@index([sortOrder])
+}

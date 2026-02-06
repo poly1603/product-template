@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { RedisService } from '../redis/redis.service';
+import { PrismaService } from '@product/server-common';
+import { RedisService } from '@product/server-common';
 
 @Controller('health')
 export class HealthController {

@@ -1,0 +1,112 @@
+// @product/user-module schema fragment
+// 由 merge-schema 工具合并到 apps/api/prisma/schema.prisma
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  code        String?  @unique
+  parentId    String?
+  parent      Organization?  @relation("OrgTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Organization[] @relation("OrgTree")
+  path        String?  @db.Text
+  level       Int      @default(1)
+  sortOrder   Int      @default(0)
+  leader      String?
+  phone       String?
+  description String?  @db.Text
+  isEnabled   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+
+  @@index([parentId])
+  @@index([path(length: 255)])
+  @@index([isEnabled])
+}
+
+model UserGroup {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  description String?  @db.Text
+  permissions String?  @db.Text
+  isSystem    Boolean  @default(false)
+  isDefault   Boolean  @default(false)
+  isEnabled   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+
+  @@index([code])
+  @@index([isEnabled])
+}
+
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  username       String?      @unique
+  phone          String?      @unique
+  passwordHash   String
+  name           String?
+  avatar         String?      @db.Text
+  gender         Gender       @default(UNKNOWN)
+  birthday       DateTime?
+  bio            String?      @db.Text
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  position       String?
+  employeeNo     String?
+  groupId        String?
+  group          UserGroup?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  role           UserRole     @default(USER)
+  status         UserStatus   @default(ACTIVE)
+  lastLoginAt    DateTime?
+  lastLoginIp    String?
+  loginCount     Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  auditLogs      AuditLog[]
+  loginLogs      LoginLog[]
+  sessions       UserSession[]
+
+  @@index([organizationId])
+  @@index([groupId])
+  @@index([status])
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  UNKNOWN
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BANNED
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  target    String
+  targetId  String?
+  details   String?  @db.Text
+  ip        String?
+  userAgent String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([target])
+  @@index([createdAt])
+}

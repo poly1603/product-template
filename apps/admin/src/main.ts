@@ -1,13 +1,11 @@
-import { createApp } from 'vue';
-import TDesign from 'tdesign-vue-next';
+import { createAdminApp, loadRuntimeConfig } from '@product/admin-common';
 import 'tdesign-vue-next/es/style/index.css';
+import '@product/admin-common/style.css';
 import './styles.css';
-import App from './App.vue';
-import router from './router';
-import { loadRuntimeConfig } from './runtime-config';
+import productConfig from './product.config';
 
 loadRuntimeConfig()
   .catch(() => {})
   .finally(() => {
-    createApp(App).use(router).use(TDesign).mount('#app');
+    createAdminApp(productConfig).mount('#app');
   });

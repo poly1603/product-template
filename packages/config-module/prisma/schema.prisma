@@ -1,0 +1,31 @@
+// ============================================
+// Site Configuration (Basic site settings)
+// ============================================
+
+model SiteConfig {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String   @db.Text
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================
+// System Config (系统配置-登录安全等)
+// ============================================
+
+model SystemConfig {
+  id          String   @id @default(cuid())
+  category    String   // login, security, upload, etc.
+  key         String   
+  value       String   @db.Text
+  type        String   @default("string") // string, number, boolean, json
+  label       String?  // 配置项名称
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([category, key])
+  @@index([category])
+}

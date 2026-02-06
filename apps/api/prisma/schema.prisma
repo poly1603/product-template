@@ -8,191 +8,144 @@ datasource db {
 }
 
 // ============================================
-// Organization (组织架构)
+// App Configuration (Mobile app settings)
+
 // ============================================
 
-model Organization {
+
+model AppConfig {
+  id        String   @id @default(cuid())
+  
+  // Basic Info
+  appName         String  @default("App")
+  appDescription  String? @db.Text
+  appIcon         String?
+  
+  // Version Info
+  currentVersion  String  @default("1.0.0")
+  minVersion      String  @default("1.0.0")
+  forceUpdate     Boolean @default(false)
+  updateMessage   String? @db.Text
+  
+  // Download Links
+  androidUrl      String?
+  iosUrl          String?
+  webUrl          String?
+  
+  // Feature Flags
+  maintenanceMode Boolean @default(false)
+  maintenanceMsg  String? @db.Text
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================
+// App Release (Version management)
+
+// ============================================
+
+
+model AppRelease {
   id          String   @id @default(cuid())
-  name        String   // 组织名称
-  code        String?  @unique // 组织编码
-  parentId    String?  // 父级ID
-  parent      Organization?  @relation("OrgTree", fields: [parentId], references: [id], onDelete: SetNull)
-  children    Organization[] @relation("OrgTree")
-  path        String?  @db.Text // 完整路径 /root/child/grandchild
-  level       Int      @default(1) // 层级
-  sortOrder   Int      @default(0)
-  leader      String?  // 负责人
-  phone       String?  // 联系电话
-  description String?  @db.Text
-  isEnabled   Boolean  @default(true)
+  version     String   // 1.0.0, 1.1.0, etc.
+  platform    String   // android, ios, all
+  downloadUrl String   @db.Text
+  fileSize    String?  // 25.6 MB
+  releaseNote String   @db.Text // Changelog in markdown
+  isLatest    Boolean  @default(false)
+  isForced    Boolean  @default(false) // Force update
+  publishedAt DateTime @default(now())
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  users       User[]
-
-  @@index([parentId])
-  @@index([path(length: 255)])
-  @@index([isEnabled])
+  @@index([platform])
+  @@index([isLatest])
+  @@index([publishedAt])
 }
 
-// ============================================
-// User Group (用户分组/角色组)
-// ============================================
-
-model UserGroup {
-  id          String   @id @default(cuid())
-  name        String   // 分组名称
-  code        String   @unique // 分组编码: SUPER_ADMIN, ADMIN, USER, GUEST
-  description String?  @db.Text
-  permissions String?  @db.Text // JSON array of permissions
-  isSystem    Boolean  @default(false) // 系统内置分组不可删除
-  isDefault   Boolean  @default(false) // 默认分组
-  isEnabled   Boolean  @default(true)
-  sortOrder   Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  users       User[]
-
-  @@index([code])
-  @@index([isEnabled])
-}
-
-// ============================================
-// User Management
-// ============================================
-
-model User {
-  id             String       @id @default(cuid())
-  email          String       @unique
-  username       String?      @unique // 用户名（可选）
-  phone          String?      @unique // 手机号（可选）
-  passwordHash   String
-  name           String?      // 显示名称
-  avatar         String?      @db.Text // 头像URL
-  gender         Gender       @default(UNKNOWN)
-  birthday       DateTime?    // 生日
-  bio            String?      @db.Text // 个人简介
-  
-  // 组织关联
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
-  position       String?      // 职位
-  employeeNo     String?      // 工号
-  
-  // 分组关联
-  groupId        String?
-  group          UserGroup?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
-  
-  // 旧字段保留兼容
-  role           UserRole     @default(USER)
-  status         UserStatus   @default(ACTIVE)
-  
-  // 登录相关
-  lastLoginAt    DateTime?
-  lastLoginIp    String?
-  loginCount     Int          @default(0)
-  
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-
-  auditLogs      AuditLog[]
-  loginLogs      LoginLog[]
-  sessions       UserSession[]
-
-  @@index([organizationId])
-  @@index([groupId])
-  @@index([status])
-}
-
-enum Gender {
-  MALE
-  FEMALE
-  UNKNOWN
-}
-
-enum UserRole {
-  ADMIN
-  USER
-}
-
-enum UserStatus {
-  ACTIVE
-  INACTIVE
-  BANNED
-}
-
-// ============================================
-// Login Log (登录日志)
-// ============================================
+// @product/auth-module schema fragment
+// 由 merge-schema 工具合并到 apps/api/prisma/schema.prisma
 
 model LoginLog {
   id          String      @id @default(cuid())
   userId      String?
   user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  email       String      // 登录账号
-  loginType   LoginType   @default(PASSWORD) // 登录方式
-  status      LoginStatus @default(SUCCESS) // 登录状态
-  failReason  String?     // 失败原因
-  
-  // 设备信息
+  email       String
+  loginType   LoginType   @default(PASSWORD)
+  status      LoginStatus @default(SUCCESS)
+  failReason  String?
+
+  // IP 信息
   ip          String?
-  location    String?     // 地理位置（通过IP解析）
-  device      String?     // 设备类型: PC, Mobile, Tablet
-  os          String?     // 操作系统: Windows 11, macOS 14, iOS 17
-  browser     String?     // 浏览器: Chrome 120, Safari 17
+  realIp      String?
+  forwardedIp String?
+  localIp     String?
+
+  // 地理位置
+  location    String?
+  country     String?
+  province    String?
+  city        String?
+  isp         String?
+
+  // 设备信息
+  device      String?
+  deviceModel String?
+  os          String?
+  osVersion   String?
+  browser     String?
+  browserVersion String?
+  engine      String?
   userAgent   String?     @db.Text
-  
+
   // 时间
   loginAt     DateTime    @default(now())
-  logoutAt    DateTime?   // 登出时间
+  logoutAt    DateTime?
 
   @@index([userId])
   @@index([email])
   @@index([status])
   @@index([loginAt])
   @@index([ip])
+  @@index([realIp])
 }
 
 enum LoginType {
-  PASSWORD    // 密码登录
-  SMS         // 短信验证码
-  EMAIL       // 邮箱验证码
-  WECHAT      // 微信扫码
-  SSO         // 单点登录
+  PASSWORD
+  SMS
+  EMAIL
+  WECHAT
+  SSO
 }
 
 enum LoginStatus {
-  SUCCESS     // 成功
-  FAILED      // 失败
-  LOCKED      // 账号锁定
-  CAPTCHA_FAIL // 验证码错误
+  SUCCESS
+  FAILED
+  LOCKED
+  CAPTCHA_FAIL
 }
-
-// ============================================
-// User Session (用户会话/Token管理)
-// ============================================
 
 model UserSession {
   id           String   @id @default(cuid())
   userId       String
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  token        String   @unique @db.VarChar(500) // JWT token or session ID
+  token        String   @unique @db.VarChar(500)
   refreshToken String?  @db.VarChar(500)
-  
+
   // 设备信息
-  device       String?  // 设备标识
-  deviceName   String?  // 设备名称
+  device       String?
+  deviceName   String?
   os           String?
   browser      String?
   ip           String?
   location     String?
-  
+
   // 状态
   isActive     Boolean  @default(true)
   lastActiveAt DateTime @default(now())
-  expiresAt    DateTime // 过期时间
-  
+  expiresAt    DateTime
+
   createdAt    DateTime @default(now())
 
   @@index([userId])
@@ -201,34 +154,11 @@ model UserSession {
   @@index([expiresAt])
 }
 
-// ============================================
-// System Config (系统配置-登录安全等)
-// ============================================
-
-model SystemConfig {
-  id          String   @id @default(cuid())
-  category    String   // login, security, upload, etc.
-  key         String   
-  value       String   @db.Text
-  type        String   @default("string") // string, number, boolean, json
-  label       String?  // 配置项名称
-  description String?  @db.Text
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@unique([category, key])
-  @@index([category])
-}
-
-// ============================================
-// Captcha (验证码记录)
-// ============================================
-
 model Captcha {
   id        String   @id @default(cuid())
-  token     String   @unique // 验证码token
-  type      String   // slider, image, sms, email
-  answer    String   // 正确答案（滑块验证为x坐标）
+  token     String   @unique
+  type      String
+  answer    String
   ip        String?
   verified  Boolean  @default(false)
   expiresAt DateTime
@@ -239,21 +169,10 @@ model Captcha {
 }
 
 // ============================================
-// Site Configuration (Basic site settings)
-// ============================================
-
-model SiteConfig {
-  id          String   @id @default(cuid())
-  key         String   @unique
-  value       String   @db.Text
-  description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-// ============================================
 // Portal Configuration (Portal page content)
+
 // ============================================
+
 
 model PortalConfig {
   id        String   @id @default(cuid())
@@ -285,61 +204,10 @@ model PortalConfig {
 }
 
 // ============================================
-// App Configuration (Mobile app settings)
-// ============================================
-
-model AppConfig {
-  id        String   @id @default(cuid())
-  
-  // Basic Info
-  appName         String  @default("App")
-  appDescription  String? @db.Text
-  appIcon         String?
-  
-  // Version Info
-  currentVersion  String  @default("1.0.0")
-  minVersion      String  @default("1.0.0")
-  forceUpdate     Boolean @default(false)
-  updateMessage   String? @db.Text
-  
-  // Download Links
-  androidUrl      String?
-  iosUrl          String?
-  webUrl          String?
-  
-  // Feature Flags
-  maintenanceMode Boolean @default(false)
-  maintenanceMsg  String? @db.Text
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-// ============================================
-// App Release (Version management)
-// ============================================
-
-model AppRelease {
-  id          String   @id @default(cuid())
-  version     String   // 1.0.0, 1.1.0, etc.
-  platform    String   // android, ios, all
-  downloadUrl String   @db.Text
-  fileSize    String?  // 25.6 MB
-  releaseNote String   @db.Text // Changelog in markdown
-  isLatest    Boolean  @default(false)
-  isForced    Boolean  @default(false) // Force update
-  publishedAt DateTime @default(now())
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([platform])
-  @@index([isLatest])
-  @@index([publishedAt])
-}
-
-// ============================================
 // Doc Page (Documentation)
+
 // ============================================
+
 
 model DocPage {
   id        String   @id @default(cuid())
@@ -357,7 +225,9 @@ model DocPage {
 
 // ============================================
 // Navigation Menu (Portal menu items)
+
 // ============================================
+
 
 model NavMenu {
   id        String   @id @default(cuid())
@@ -374,17 +244,144 @@ model NavMenu {
 }
 
 // ============================================
-// Audit Log (Operation history)
+// Site Configuration (Basic site settings)
+
 // ============================================
+
+
+model SiteConfig {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String   @db.Text
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================
+// System Config (系统配置-登录安全等)
+
+// ============================================
+
+
+model SystemConfig {
+  id          String   @id @default(cuid())
+  category    String   // login, security, upload, etc.
+  key         String   
+  value       String   @db.Text
+  type        String   @default("string") // string, number, boolean, json
+  label       String?  // 配置项名称
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([category, key])
+  @@index([category])
+}
+
+// @product/user-module schema fragment
+// 由 merge-schema 工具合并到 apps/api/prisma/schema.prisma
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  code        String?  @unique
+  parentId    String?
+  parent      Organization?  @relation("OrgTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Organization[] @relation("OrgTree")
+  path        String?  @db.Text
+  level       Int      @default(1)
+  sortOrder   Int      @default(0)
+  leader      String?
+  phone       String?
+  description String?  @db.Text
+  isEnabled   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+
+  @@index([parentId])
+  @@index([path(length: 255)])
+  @@index([isEnabled])
+}
+
+model UserGroup {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  description String?  @db.Text
+  permissions String?  @db.Text
+  isSystem    Boolean  @default(false)
+  isDefault   Boolean  @default(false)
+  isEnabled   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+
+  @@index([code])
+  @@index([isEnabled])
+}
+
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  username       String?      @unique
+  phone          String?      @unique
+  passwordHash   String
+  name           String?
+  avatar         String?      @db.Text
+  gender         Gender       @default(UNKNOWN)
+  birthday       DateTime?
+  bio            String?      @db.Text
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  position       String?
+  employeeNo     String?
+  groupId        String?
+  group          UserGroup?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  role           UserRole     @default(USER)
+  status         UserStatus   @default(ACTIVE)
+  lastLoginAt    DateTime?
+  lastLoginIp    String?
+  loginCount     Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  auditLogs      AuditLog[]
+  loginLogs      LoginLog[]
+  sessions       UserSession[]
+
+  @@index([organizationId])
+  @@index([groupId])
+  @@index([status])
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  UNKNOWN
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BANNED
+}
 
 model AuditLog {
   id        String   @id @default(cuid())
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  action    String   // CREATE, UPDATE, DELETE, LOGIN, etc.
-  target    String   // users, site_config, portal_config, etc.
+  action    String
+  target    String
   targetId  String?
-  details   String?  @db.Text // JSON with old/new values
+  details   String?  @db.Text
   ip        String?
   userAgent String?  @db.Text
   createdAt DateTime @default(now())

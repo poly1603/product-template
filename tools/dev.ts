@@ -17,6 +17,7 @@ const noMigrate = args.includes('--no-migrate');
 const openAll = args.includes('--open');
 const openNone = args.includes('--no-open');
 const verbose = args.includes('--verbose') || args.includes('-v');
+const withStudio = args.includes('--studio') || args.includes('-s');
 
 if (helpFlag) {
   console.log(`
@@ -31,6 +32,7 @@ Options:
                        Available: api, portal, admin, flutter
   --no-docker          Don't start Docker containers (MySQL, Redis)
   --no-migrate         Don't run database migrations on startup
+  --studio, -s         Start Prisma Studio (database browser)
   --open               Open all apps in browser
   --no-open            Don't auto-open any apps
   --verbose, -v        Show verbose output
@@ -290,6 +292,23 @@ async function main() {
       '--device',
       deviceId
     ]);
+  }
+
+  // Start Prisma Studio
+  if (withStudio && existsPath('apps/api/prisma/schema.prisma')) {
+    const studioPort = 5555;
+    await ensurePortFree(studioPort, 'Prisma Studio');
+    log(`Starting Prisma Studio on port ${studioPort}...`);
+    startIfExists('studio', 'apps/api', bin('npx'), ['prisma', 'studio', '--port', String(studioPort)], {
+      env: {
+        ...process.env,
+        DATABASE_URL: databaseUrl,
+      }
+    });
+    // 自动打开 Prisma Studio
+    setTimeout(() => {
+      void openUrl(`http://localhost:${studioPort}`);
+    }, 2000);
   }
 
   if (children.length === 0) {

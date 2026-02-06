@@ -1,0 +1,103 @@
+// @product/auth-module schema fragment
+// 由 merge-schema 工具合并到 apps/api/prisma/schema.prisma
+
+model LoginLog {
+  id          String      @id @default(cuid())
+  userId      String?
+  user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email       String
+  loginType   LoginType   @default(PASSWORD)
+  status      LoginStatus @default(SUCCESS)
+  failReason  String?
+
+  // IP 信息
+  ip          String?
+  realIp      String?
+  forwardedIp String?
+  localIp     String?
+
+  // 地理位置
+  location    String?
+  country     String?
+  province    String?
+  city        String?
+  isp         String?
+
+  // 设备信息
+  device      String?
+  deviceModel String?
+  os          String?
+  osVersion   String?
+  browser     String?
+  browserVersion String?
+  engine      String?
+  userAgent   String?     @db.Text
+
+  // 时间
+  loginAt     DateTime    @default(now())
+  logoutAt    DateTime?
+
+  @@index([userId])
+  @@index([email])
+  @@index([status])
+  @@index([loginAt])
+  @@index([ip])
+  @@index([realIp])
+}
+
+enum LoginType {
+  PASSWORD
+  SMS
+  EMAIL
+  WECHAT
+  SSO
+}
+
+enum LoginStatus {
+  SUCCESS
+  FAILED
+  LOCKED
+  CAPTCHA_FAIL
+}
+
+model UserSession {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token        String   @unique @db.VarChar(500)
+  refreshToken String?  @db.VarChar(500)
+
+  // 设备信息
+  device       String?
+  deviceName   String?
+  os           String?
+  browser      String?
+  ip           String?
+  location     String?
+
+  // 状态
+  isActive     Boolean  @default(true)
+  lastActiveAt DateTime @default(now())
+  expiresAt    DateTime
+
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([token(length: 255)])
+  @@index([isActive])
+  @@index([expiresAt])
+}
+
+model Captcha {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  type      String
+  answer    String
+  ip        String?
+  verified  Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([token])
+  @@index([expiresAt])
+}

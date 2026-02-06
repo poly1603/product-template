@@ -11,7 +11,8 @@
     "deploy:run": "tsx tools/deploy.ts",
     "turbo": "turbo",
     "lint": "turbo run lint",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "prisma:merge": "tsx scripts/merge-schemas.ts"
   },
   "devDependencies": {
     "@railway/cli": "^4.29.0",
