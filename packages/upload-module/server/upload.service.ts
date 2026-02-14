@@ -1,4 +1,5 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { BusinessException } from '@product/core';
 import { existsSync, mkdirSync, writeFileSync, unlinkSync } from 'fs';
 import { join, extname } from 'path';
 import { randomBytes } from 'crypto';
@@ -29,13 +30,13 @@ export class UploadService {
     } = options;
 
     if (!allowedTypes.includes(file.mimetype)) {
-      throw new BadRequestException(
+      throw BusinessException.badRequest(
         `不支持的文件类型: ${file.mimetype}. 允许的类型: ${allowedTypes.join(', ')}`
       );
     }
 
     if (file.size > maxSize) {
-      throw new BadRequestException(
+      throw BusinessException.badRequest(
         `文件过大: ${(file.size / 1024 / 1024).toFixed(2)}MB. 最大允许: ${(maxSize / 1024 / 1024).toFixed(2)}MB`
       );
     }
@@ -60,14 +61,14 @@ export class UploadService {
   ): Promise<{ url: string }> {
     const matches = base64Data.match(/^data:image\/(\w+);base64,(.+)$/);
     if (!matches) {
-      throw new BadRequestException('无效的 Base64 图片格式');
+      throw BusinessException.badRequest('无效的 Base64 图片格式');
     }
 
     const [, ext, data] = matches;
     const buffer = Buffer.from(data, 'base64');
 
     if (buffer.length > 2 * 1024 * 1024) {
-      throw new BadRequestException('头像图片不能超过 2MB');
+      throw BusinessException.badRequest('头像图片不能超过 2MB');
     }
 
     const avatarDir = join(this.uploadDir, 'avatars');

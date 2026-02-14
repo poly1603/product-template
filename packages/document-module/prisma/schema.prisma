@@ -1,0 +1,74 @@
+// @product/document-module schema fragment
+
+enum KbDocPermission {
+  VIEW
+  EDIT
+  ADMIN
+}
+
+enum KbDocStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model DocFolder {
+  id        String      @id @default(cuid())
+  name      String
+  parentId  String?
+  ownerId   String
+  sortOrder Int         @default(0)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  documents KbDocument[]
+
+  @@index([parentId])
+  @@index([ownerId])
+}
+
+model KbDocument {
+  id        String      @id @default(cuid())
+  folderId  String?
+  folder    DocFolder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  title     String
+  content   String      @db.LongText
+  status    KbDocStatus @default(DRAFT)
+  ownerId   String
+  isDeleted Boolean     @default(false)
+  deletedAt DateTime?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  versions  DocumentVersion[]
+  shares    DocumentShare[]
+
+  @@index([folderId])
+  @@index([ownerId])
+  @@index([status])
+  @@index([isDeleted])
+}
+
+model DocumentVersion {
+  id         String     @id @default(cuid())
+  documentId String
+  document   KbDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version    Int
+  content    String     @db.LongText
+  editedBy   String
+  createdAt  DateTime   @default(now())
+
+  @@index([documentId])
+}
+
+model DocumentShare {
+  id         String          @id @default(cuid())
+  documentId String
+  document   KbDocument      @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId     String
+  permission KbDocPermission @default(VIEW)
+  createdAt  DateTime        @default(now())
+
+  @@unique([documentId, userId])
+  @@index([userId])
+}

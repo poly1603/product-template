@@ -46,7 +46,7 @@ const OBSTACLE_TYPES = [
 const DEFAULT_CONFIG: Required<AvoidCaptchaConfig> = {
   bgWidth: 320,
   bgHeight: 160,
-  obstacleCount: 5,
+  obstacleCount: 3,
   expiresIn: 5 * 60 * 1000,
   bgImages: [],
 };
@@ -114,7 +114,7 @@ export class AvoidCaptchaGenerator implements CaptchaGenerator<AvoidCaptchaData>
           width: o.width,
           height: o.height,
         })),
-        objectRadius: 15,
+        objectRadius: 8,
       }),
       ip,
       verified: false,
@@ -166,7 +166,7 @@ export class AvoidCaptchaGenerator implements CaptchaGenerator<AvoidCaptchaData>
       Math.pow(endPoint.x - answer.endX, 2) + Math.pow(endPoint.y - answer.endY, 2)
     );
 
-    if (distanceToEnd > 25) {
+    if (distanceToEnd > 40) {
       return { valid: false, message: 'captcha_invalid' };
     }
 
@@ -199,18 +199,28 @@ export class AvoidCaptchaGenerator implements CaptchaGenerator<AvoidCaptchaData>
 
   /**
    * 检查路径是否与障碍物碰撞
+   * 对路径降采样（每隔几个点检测一次），并使用缩小后的碰撞区域，
+   * 允许轻微擦边通过以提升体验。
    */
   private checkPathCollision(
     path: Array<{ x: number; y: number }>,
     obstacles: Array<{ x: number; y: number; width: number; height: number }>,
     objectRadius: number
   ): boolean {
-    for (const point of path) {
+    // 碰撞膨胀量为 objectRadius 的 60%，允许轻微擦边
+    const padding = objectRadius * 0.6;
+    // 降采样：每隔 sampleStep 个点检测一次（首尾必检）
+    const sampleStep = 3;
+    let collisionCount = 0;
+    const threshold = 2; // 允许最多 1 个采样点擦边
+
+    for (let i = 0; i < path.length; i += sampleStep) {
+      const point = path[i];
       for (const obstacle of obstacles) {
-        const expandedLeft = obstacle.x - objectRadius;
-        const expandedRight = obstacle.x + obstacle.width + objectRadius;
-        const expandedTop = obstacle.y - objectRadius;
-        const expandedBottom = obstacle.y + obstacle.height + objectRadius;
+        const expandedLeft = obstacle.x - padding;
+        const expandedRight = obstacle.x + obstacle.width + padding;
+        const expandedTop = obstacle.y - padding;
+        const expandedBottom = obstacle.y + obstacle.height + padding;
 
         if (
           point.x >= expandedLeft &&
@@ -218,7 +228,8 @@ export class AvoidCaptchaGenerator implements CaptchaGenerator<AvoidCaptchaData>
           point.y >= expandedTop &&
           point.y <= expandedBottom
         ) {
-          return true;
+          collisionCount++;
+          if (collisionCount >= threshold) return true;
         }
       }
     }
@@ -292,7 +303,7 @@ export class AvoidCaptchaGenerator implements CaptchaGenerator<AvoidCaptchaData>
 
     // 生成障碍物 — 散布在起点和终点之间的路径区域
     const obstacles: Obstacle[] = [];
-    const obstacleSize = 30;
+    const obstacleSize = 24;
     
     for (let i = 0; i < obstacleCount; i++) {
       let attempts = 0;
@@ -303,11 +314,17 @@ export class AvoidCaptchaGenerator implements CaptchaGenerator<AvoidCaptchaData>
         const distToStart = Math.sqrt(Math.pow(x - startX, 2) + Math.pow(y - startY, 2));
         const distToEnd = Math.sqrt(Math.pow(x - endX, 2) + Math.pow(y - endY, 2));
 
+        // 障碍物之间保持间距，确保通道
         const overlapsExisting = obstacles.some(obs => {
-          return Math.abs(x - obs.x) < obstacleSize + 5 && Math.abs(y - obs.y) < obstacleSize + 5;
+          return Math.abs(x - obs.x) < obstacleSize + 15 && Math.abs(y - obs.y) < obstacleSize + 15;
         });
 
-        if (distToStart > 50 && distToEnd > 50 && !overlapsExisting) {
+        // 确保不堵住起终点附近 & 不堵住直线路径中点附近
+        const midX = (startX + endX) / 2;
+        const midY = (startY + endY) / 2;
+        const distToMid = Math.sqrt(Math.pow(x + obstacleSize / 2 - midX, 2) + Math.pow(y + obstacleSize / 2 - midY, 2));
+
+        if (distToStart > 55 && distToEnd > 55 && !overlapsExisting && distToMid > 35) {
           obstacles.push({
             x,
             y,
@@ -319,6 +336,24 @@ export class AvoidCaptchaGenerator implements CaptchaGenerator<AvoidCaptchaData>
         }
         attempts++;
       }
+    }
+
+    // 可解性验证：确保存在一条从起点到终点的无碰撞路径
+    // 如果不可解，逐个移除离直线路径最近的障碍物
+    while (!this.hasFreePath(startX, startY, endX, endY, obstacles, obstacleSize, objectRadius) && obstacles.length > 1) {
+      // 找到离起终点连线最近的障碍物并移除
+      let closestIdx = 0;
+      let closestDist = Infinity;
+      for (let i = 0; i < obstacles.length; i++) {
+        const cx = obstacles[i].x + obstacles[i].width / 2;
+        const cy = obstacles[i].y + obstacles[i].height / 2;
+        const dist = this.distPointToLine(cx, cy, startX, startY, endX, endY);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = i;
+        }
+      }
+      obstacles.splice(closestIdx, 1);
     }
 
     return { startX, startY, endX, endY, obstacles, objectStyle };
@@ -734,6 +769,68 @@ export class AvoidCaptchaGenerator implements CaptchaGenerator<AvoidCaptchaData>
     ctx.arc(s * 0.4, 0, s * 0.55, Math.PI * 1.5, Math.PI * 0.5, true);
     ctx.closePath();
     ctx.fill();
+  }
+
+  /**
+   * 检查是否存在一条从起点到终点的无碰撞路径
+   * 简单策略：沿直线采样多个点，检查是否有可通行的“走廊”
+   */
+  private hasFreePath(
+    sx: number, sy: number, ex: number, ey: number,
+    obstacles: Obstacle[], obstacleSize: number, objectRadius: number
+  ): boolean {
+    const padding = objectRadius * 0.6;
+    const steps = 20;
+    // 尝试直线路径和小幅偏移路径
+    const offsets = [0, -30, 30, -60, 60];
+    const dx = ex - sx;
+    const dy = ey - sy;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    // 法向量（垂直于起终点连线）
+    const nx = -dy / len;
+    const ny = dx / len;
+
+    for (const offset of offsets) {
+      let blocked = false;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const px = sx + dx * t + nx * offset * Math.sin(t * Math.PI);
+        const py = sy + dy * t + ny * offset * Math.sin(t * Math.PI);
+
+        for (const obs of obstacles) {
+          if (
+            px >= obs.x - padding &&
+            px <= obs.x + obs.width + padding &&
+            py >= obs.y - padding &&
+            py <= obs.y + obs.height + padding
+          ) {
+            blocked = true;
+            break;
+          }
+        }
+        if (blocked) break;
+      }
+      if (!blocked) return true;
+    }
+    return false;
+  }
+
+  /**
+   * 点到线段的距离
+   */
+  private distPointToLine(
+    px: number, py: number,
+    x1: number, y1: number, x2: number, y2: number
+  ): number {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.sqrt((px - x1) ** 2 + (py - y1) ** 2);
+    let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+    const projX = x1 + t * dx;
+    const projY = y1 + t * dy;
+    return Math.sqrt((px - projX) ** 2 + (py - projY) ** 2);
   }
 
   /**

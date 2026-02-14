@@ -5,8 +5,6 @@ import { RedisModule } from './redis/redis.module';
 import { GlobalExceptionFilter } from './filters/http-exception.filter';
 import { TransformInterceptor, TimeoutInterceptor } from './interceptors/transform.interceptor';
 import { RequestLoggerMiddleware, RequestIdMiddleware } from './middleware/request-logger.middleware';
-import { AuditService } from './services/audit.service';
-import { AUDIT_SERVICE } from '@product/core';
 
 /**
  * 服务端公共模块
@@ -17,7 +15,6 @@ import { AUDIT_SERVICE } from '@product/core';
  * - 全局异常过滤器
  * - 响应格式化拦截器
  * - 请求日志中间件
- * - 审计日志服务
  */
 @Global()
 @Module({
@@ -26,10 +23,8 @@ import { AUDIT_SERVICE } from '@product/core';
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TimeoutInterceptor },
-    AuditService,
-    { provide: AUDIT_SERVICE, useExisting: AuditService },
   ],
-  exports: [PrismaModule, RedisModule, AuditService, AUDIT_SERVICE],
+  exports: [PrismaModule, RedisModule],
 })
 export class ServerCommonModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

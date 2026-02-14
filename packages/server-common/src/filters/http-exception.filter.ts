@@ -5,9 +5,11 @@ import {
   HttpException,
   HttpStatus,
   Logger,
+  Inject,
+  Optional,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { ErrorCodes, getErrorMessage, BusinessException } from '@product/core';
+import { ErrorCodes, getErrorMessage, BusinessException, SYSTEM_LOG_SERVICE, type ISystemLogService } from '@product/core';
 
 /**
  * Prisma 错误码映射
@@ -24,6 +26,10 @@ const PrismaErrorMap: Record<string, { code: number; message: string }> = {
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger('ExceptionFilter');
+
+  constructor(
+    @Optional() @Inject(SYSTEM_LOG_SERVICE) private readonly systemLog: ISystemLogService | null,
+  ) {}
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
@@ -77,11 +83,30 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       }
     }
 
-    const logMessage = `[${request.method}] ${request.url} - ${statusCode} - ${message}`;
+    const requestId = (request as any).requestId || '-';
+    const logMessage = `[${request.method}] ${request.url} ${statusCode} ${message} rid:${requestId}`;
     if (statusCode >= 500) {
       this.logger.error(logMessage, exception instanceof Error ? exception.stack : '');
     } else if (statusCode >= 400) {
       this.logger.warn(logMessage);
+    }
+
+    // 持久化到数据库
+    if (this.systemLog && statusCode >= 400) {
+      this.systemLog.write({
+        level: statusCode >= 500 ? 'ERROR' : 'WARN',
+        category: 'Exception',
+        message: `[${request.method}] ${request.url} ${statusCode} ${message}`,
+        method: request.method,
+        url: request.url,
+        statusCode,
+        ip: request.ip || undefined,
+        userId: (request as any).user?.id,
+        requestId: requestId !== '-' ? requestId : undefined,
+        userAgent: request.get('user-agent'),
+        stack: exception instanceof Error ? exception.stack : undefined,
+        errorCode: code,
+      });
     }
 
     response.status(statusCode).json({

@@ -10,9 +10,16 @@
     },
     "./admin": "./admin/index.ts"
   },
-  "files": ["dist", "server", "admin", "prisma"],
+  "files": [
+    "dist",
+    "server",
+    "admin",
+    "prisma"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.server.json"
+    "build": "tsc -p tsconfig.server.json",
+    "typecheck": "tsc -p tsconfig.server.json --noEmit",
+    "dev": "tsc -p tsconfig.server.json --watch"
   },
   "dependencies": {
     "@product/core": "workspace:*",
@@ -29,10 +36,18 @@
     "lucide-vue-next": ">=0.300.0"
   },
   "peerDependenciesMeta": {
-    "@product/admin-common": { "optional": true },
-    "vue": { "optional": true },
-    "vue-router": { "optional": true },
-    "lucide-vue-next": { "optional": true }
+    "@product/admin-common": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "vue-router": {
+      "optional": true
+    },
+    "lucide-vue-next": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@product/server-common": "workspace:*",

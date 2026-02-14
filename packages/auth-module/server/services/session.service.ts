@@ -64,24 +64,30 @@ export class SessionService {
     });
   }
 
-  /** 验证会话是否有效 */
-  async validate(token: string): Promise<boolean> {
-    if (!this.prisma.isConnected) return true;
+  /** 会话验证状态 */
+  static readonly SESSION_VALID = 'valid' as const;
+  static readonly SESSION_NOT_FOUND = 'not_found' as const;
+  static readonly SESSION_REVOKED = 'revoked' as const;
+  static readonly SESSION_EXPIRED = 'expired' as const;
+
+  /** 验证会话是否有效，返回状态 */
+  async validate(token: string): Promise<'valid' | 'not_found' | 'revoked' | 'expired'> {
+    if (!this.prisma.isConnected) return 'valid';
 
     const session = await this.prisma.userSession.findUnique({
       where: { token },
     });
 
-    if (!session) return false;
-    if (!session.isActive) return false;
-    if (new Date() > session.expiresAt) return false;
+    if (!session) return 'not_found';
+    if (session.revokedAt || !session.isActive) return 'revoked';
+    if (new Date() > session.expiresAt) return 'expired';
 
     await this.prisma.userSession.update({
       where: { token },
       data: { lastActiveAt: new Date() },
     });
 
-    return true;
+    return 'valid';
   }
 
   /** 获取用户的所有活跃会话 */
@@ -220,7 +226,7 @@ export class SessionService {
 
     await this.prisma.userSession.update({
       where: { id: sessionId },
-      data: { isActive: false },
+      data: { isActive: false, revokedAt: new Date() },
     });
     return { success: true };
   }

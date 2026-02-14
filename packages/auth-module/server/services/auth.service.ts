@@ -1,7 +1,7 @@
-import { Injectable, Inject, Optional, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
-import { USER_SERVICE, CONFIG_SERVICE, type IUserService, type IConfigService } from '@product/core';
+import { USER_SERVICE, CONFIG_SERVICE, type IUserService, type IConfigService, BusinessException, ErrorCodes } from '@product/core';
 import { LoginLogService } from './login-log.service';
 import { SessionService } from './session.service';
 import { CaptchaService } from '@product/captcha/server';
@@ -32,17 +32,17 @@ export class AuthService {
   /** 验证用户凭据（支持用户名/邮箱/手机号登录） */
   async validateUser(account: string, password: string) {
     const user = await this.users.findByAccount(account);
-    if (!user) throw new UnauthorizedException('invalid_credentials');
+    if (!user) throw new BusinessException(ErrorCodes.INVALID_CREDENTIALS, 'invalid_credentials');
 
     if (user.status === 'BANNED') {
-      throw new UnauthorizedException('account_banned');
+      throw new BusinessException(ErrorCodes.ACCOUNT_BANNED, 'account_banned');
     }
     if (user.status === 'INACTIVE') {
-      throw new UnauthorizedException('account_inactive');
+      throw new BusinessException(ErrorCodes.ACCOUNT_INACTIVE, 'account_inactive');
     }
 
     const ok = await bcrypt.compare(password, user.passwordHash);
-    if (!ok) throw new UnauthorizedException('invalid_credentials');
+    if (!ok) throw new BusinessException(ErrorCodes.INVALID_CREDENTIALS, 'invalid_credentials');
 
     return user;
   }
@@ -75,7 +75,7 @@ export class AuthService {
     // 检查是否需要验证码
     if (loginConfig.captchaEnabled) {
       if (!captchaToken) {
-        throw new BadRequestException('captcha_required');
+        throw new BusinessException(ErrorCodes.CAPTCHA_REQUIRED, 'captcha_required');
       }
 
       const isVerified = await this.captcha.isVerified(captchaToken);
@@ -87,7 +87,7 @@ export class AuthService {
           failReason: '验证码未验证或已过期',
           deviceInfo,
         });
-        throw new BadRequestException('captcha_invalid');
+        throw new BusinessException(ErrorCodes.CAPTCHA_INVALID, 'captcha_invalid');
       }
     }
 
@@ -100,7 +100,7 @@ export class AuthService {
         failReason: '登录失败次数过多，账号已锁定',
         deviceInfo,
       });
-      throw new UnauthorizedException('account_locked');
+      throw new BusinessException(ErrorCodes.ACCOUNT_LOCKED, 'account_locked');
     }
 
     // 验证用户
@@ -111,7 +111,7 @@ export class AuthService {
       await this.loginLog.create({
         email: account,
         status: 'FAILED',
-        failReason: error instanceof UnauthorizedException ? error.message : '登录失败',
+        failReason: error instanceof BusinessException ? error.message : '登录失败',
         deviceInfo,
       });
       throw error;

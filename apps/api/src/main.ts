@@ -1,17 +1,18 @@
 import 'reflect-metadata';
-import { ValidationPipe, Logger } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { AppLogger } from '@product/server-common';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const logger = new Logger('Bootstrap');
-  
-  const app = await NestFactory.create(AppModule, {
-    logger: process.env.NODE_ENV === 'production' 
-      ? ['error', 'warn', 'log'] 
-      : ['error', 'warn', 'log', 'debug', 'verbose'],
+  const logger = new AppLogger({
+    consoleLevel: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
+    fileLevel: 'info',
+    logDir: process.env.LOG_DIR || undefined,
   });
+
+  const app = await NestFactory.create(AppModule, { logger });
 
   app.enableShutdownHooks();
 
@@ -67,9 +68,13 @@ async function bootstrap() {
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
-  
-  logger.log(`Application running on http://localhost:${port}`);
-  logger.log(`API Documentation: http://localhost:${port}/docs`);
+
+  const env = process.env.NODE_ENV || 'development';
+  logger.log('──────────────────────────────────────', 'Bootstrap');
+  logger.log(`  Server   : http://localhost:${port}`, 'Bootstrap');
+  logger.log(`  Swagger  : http://localhost:${port}/docs`, 'Bootstrap');
+  logger.log(`  Env      : ${env}`, 'Bootstrap');
+  logger.log('──────────────────────────────────────', 'Bootstrap');
 }
 
 bootstrap().catch((e) => {

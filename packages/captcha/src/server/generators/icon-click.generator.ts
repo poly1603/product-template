@@ -9,20 +9,24 @@ import type {
 } from '../../types';
 import { MemoryCaptchaStore } from '../stores/memory.store';
 
-// 图标库 - 使用矢量绘制的美观图标
-const ICONS = [
-  { name: '星星', label: '☆', draw: drawStar },
-  { name: '心形', label: '♥', draw: drawHeart },
-  { name: '太阳', label: '☼', draw: drawSun },
-  { name: '月亮', label: '☽', draw: drawMoon },
-  { name: '云朵', label: '☁', draw: drawCloud },
-  { name: '房屋', label: '⌂', draw: drawHouse },
-  { name: '钻石', label: '◇', draw: drawDiamond },
-  { name: '三角', label: '△', draw: drawTriangle },
-  { name: '花朵', label: '✿', draw: drawFlower },
-  { name: '圆环', label: '○', draw: drawRing },
-  { name: '闪电', label: '⚡', draw: drawBolt },
-  { name: '树叶', label: '☘', draw: drawLeaf },
+// ========== 扁平 SVG 风格图标库 ==========
+// 每个图标使用简洁的 canvas 矢量绘制，扁平填充 + 描边轮廓
+
+type IconDef = { name: string; draw: (ctx: any, s: number, fill: string, stroke: string) => void };
+
+const ICONS: IconDef[] = [
+  { name: '星星', draw: drawStar },
+  { name: '心形', draw: drawHeart },
+  { name: '月亮', draw: drawMoon },
+  { name: '云朵', draw: drawCloud },
+  { name: '房屋', draw: drawHouse },
+  { name: '钻石', draw: drawDiamond },
+  { name: '闪电', draw: drawBolt },
+  { name: '树叶', draw: drawLeaf },
+  { name: '盾牌', draw: drawShield },
+  { name: '铃铛', draw: drawBell },
+  { name: '火焰', draw: drawFlame },
+  { name: '皇冠', draw: drawCrown },
 ];
 
 // 网络背景图源
@@ -111,7 +115,7 @@ export class IconClickCaptchaGenerator implements CaptchaGenerator<IconClickCapt
     return {
       token,
       bgImage,
-      targetIcons: selectedIcons.map(i => i.label),
+      targetIcons: selectedIcons.map(i => i.name),
       targetNames: selectedIcons.map(i => i.name),
       tip: `请依次点击：${selectedIcons.map(i => i.name).join(' → ')}`,
     };
@@ -271,22 +275,36 @@ export class IconClickCaptchaGenerator implements CaptchaGenerator<IconClickCapt
       }
     }
 
-    // 绘制图标
-    const colors = ['#1e40af', '#7c3aed', '#dc2626', '#059669', '#d97706', '#0891b2'];
+    // 绘制图标 — 扁平 SVG 风格：纯色填充 + 深色描边 + 投影
+    const PALETTE = [
+      { fill: '#3b82f6', stroke: '#1d4ed8' },  // 蓝
+      { fill: '#ef4444', stroke: '#b91c1c' },  // 红
+      { fill: '#10b981', stroke: '#047857' },  // 绿
+      { fill: '#f59e0b', stroke: '#b45309' },  // 橙
+      { fill: '#8b5cf6', stroke: '#6d28d9' },  // 紫
+      { fill: '#06b6d4', stroke: '#0e7490' },  // 青
+      { fill: '#ec4899', stroke: '#be185d' },  // 粉
+      { fill: '#14b8a6', stroke: '#0f766e' },  // 碧
+    ];
     
-    for (const pos of iconPositions) {
+    // 打乱颜色，确保每个图标颜色不同
+    const shuffledColors = [...PALETTE].sort(() => Math.random() - 0.5);
+
+    for (let i = 0; i < iconPositions.length; i++) {
+      const pos = iconPositions[i];
+      const { fill, stroke } = shuffledColors[i % shuffledColors.length];
+
       ctx.save();
       ctx.translate(pos.x, pos.y);
       ctx.rotate(pos.rotation);
       
-      // 图标阴影
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
-      ctx.shadowBlur = 4;
+      // 投影
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+      ctx.shadowBlur = 6;
       ctx.shadowOffsetX = 2;
       ctx.shadowOffsetY = 2;
 
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      pos.icon.draw(ctx, pos.size, color);
+      pos.icon.draw(ctx, pos.size / 2, fill, stroke);
       
       ctx.restore();
     }
@@ -295,449 +313,257 @@ export class IconClickCaptchaGenerator implements CaptchaGenerator<IconClickCapt
   }
 }
 
-// ========== 美观的矢量图标绘制函数 ==========
+// ========== 扁平 SVG 风格图标绘制 ==========
+// 统一风格：纯色填充 + 深色描边轮廓，无渐变无发光
 
-function drawStar(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  
-  // 外圈发光效果
-  ctx.fillStyle = color + '40';
-  ctx.beginPath();
-  drawStarPath(ctx, s * 1.15);
-  ctx.fill();
-  
-  // 主体
-  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, s);
-  gradient.addColorStop(0, lightenColor(color, 30));
-  gradient.addColorStop(1, color);
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  drawStarPath(ctx, s);
-  ctx.fill();
-  
-  // 高光
-  ctx.fillStyle = 'rgba(255,255,255,0.5)';
-  ctx.beginPath();
-  ctx.arc(-s * 0.2, -s * 0.2, s * 0.15, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawStarPath(ctx: any, s: number): void {
-  const spikes = 5;
-  const outerRadius = s;
-  const innerRadius = s * 0.4;
-  let rot = Math.PI / 2 * 3;
-  const step = Math.PI / spikes;
-  
-  ctx.moveTo(0, -outerRadius);
-  for (let i = 0; i < spikes; i++) {
-    ctx.lineTo(Math.cos(rot) * outerRadius, Math.sin(rot) * outerRadius);
-    rot += step;
-    ctx.lineTo(Math.cos(rot) * innerRadius, Math.sin(rot) * innerRadius);
-    rot += step;
-  }
-  ctx.lineTo(0, -outerRadius);
-  ctx.closePath();
-}
-
-function drawHeart(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  
-  // 外圈发光
-  ctx.fillStyle = color + '30';
-  ctx.beginPath();
-  drawHeartPath(ctx, s * 1.1, 0, s * 0.1);
-  ctx.fill();
-  
-  // 主体渐变
-  const gradient = ctx.createRadialGradient(-s * 0.2, -s * 0.1, 0, 0, 0, s);
-  gradient.addColorStop(0, lightenColor(color, 40));
-  gradient.addColorStop(1, color);
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  drawHeartPath(ctx, s, 0, s * 0.1);
-  ctx.fill();
-  
-  // 高光
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
-  ctx.beginPath();
-  ctx.ellipse(-s * 0.35, -s * 0.15, s * 0.12, s * 0.18, -0.5, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawHeartPath(ctx: any, s: number, cx: number, cy: number): void {
-  ctx.moveTo(cx, cy + s * 0.3);
-  ctx.bezierCurveTo(cx - s * 0.5, cy - s * 0.4, cx - s, cy + s * 0.1, cx, cy + s * 0.85);
-  ctx.bezierCurveTo(cx + s, cy + s * 0.1, cx + s * 0.5, cy - s * 0.4, cx, cy + s * 0.3);
-}
-
-function drawSun(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  
-  // 外圈光晕
-  const glowGradient = ctx.createRadialGradient(0, 0, s * 0.3, 0, 0, s);
-  glowGradient.addColorStop(0, color + '60');
-  glowGradient.addColorStop(1, color + '00');
-  ctx.fillStyle = glowGradient;
-  ctx.beginPath();
-  ctx.arc(0, 0, s, 0, Math.PI * 2);
-  ctx.fill();
-  
-  // 光芒
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.5;
+/** 通用样式设置 */
+function applyStyle(ctx: any, fill: string, stroke: string, lineWidth = 1.5) {
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = lineWidth;
+  ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  for (let i = 0; i < 12; i++) {
-    const angle = (i * Math.PI) / 6;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(angle) * s * 0.55, Math.sin(angle) * s * 0.55);
-    ctx.lineTo(Math.cos(angle) * s * 0.85, Math.sin(angle) * s * 0.85);
-    ctx.stroke();
-  }
-  
-  // 中心圆
-  const centerGradient = ctx.createRadialGradient(-s * 0.1, -s * 0.1, 0, 0, 0, s * 0.45);
-  centerGradient.addColorStop(0, '#fff');
-  centerGradient.addColorStop(0.3, lightenColor(color, 40));
-  centerGradient.addColorStop(1, color);
-  ctx.fillStyle = centerGradient;
-  ctx.beginPath();
-  ctx.arc(0, 0, s * 0.4, 0, Math.PI * 2);
-  ctx.fill();
 }
 
-function drawMoon(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  
-  // 外圈光晕
-  ctx.fillStyle = color + '30';
+function drawStar(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
   ctx.beginPath();
-  ctx.arc(-s * 0.1, 0, s * 0.95, 0, Math.PI * 2);
-  ctx.fill();
-  
-  // 主体
-  const gradient = ctx.createLinearGradient(-s, -s, s, s);
-  gradient.addColorStop(0, lightenColor(color, 30));
-  gradient.addColorStop(1, color);
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  ctx.arc(-s * 0.1, 0, s * 0.8, 0.5, Math.PI * 2 - 0.5);
-  ctx.arc(s * 0.3, -s * 0.1, s * 0.55, Math.PI * 1.5, Math.PI * 0.5, true);
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? s * 0.9 : s * 0.36;
+    const angle = (i * Math.PI) / 5 - Math.PI / 2;
+    if (i === 0) ctx.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
+    else ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+  }
   ctx.closePath();
   ctx.fill();
-  
-  // 高光
-  ctx.fillStyle = 'rgba(255,255,255,0.4)';
-  ctx.beginPath();
-  ctx.ellipse(-s * 0.4, -s * 0.2, s * 0.08, s * 0.12, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.stroke();
 }
 
-function drawCloud(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  
-  // 阴影
-  ctx.fillStyle = 'rgba(0,0,0,0.1)';
+function drawHeart(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
+  const h = s * 0.85;
   ctx.beginPath();
-  ctx.arc(-s * 0.25 + 2, s * 0.05 + 2, s * 0.4, 0, Math.PI * 2);
-  ctx.arc(s * 0.25 + 2, -s * 0.05 + 2, s * 0.35, 0, Math.PI * 2);
-  ctx.arc(s * 0.55 + 2, s * 0.15 + 2, s * 0.25, 0, Math.PI * 2);
-  ctx.arc(0 + 2, s * 0.25 + 2, s * 0.3, 0, Math.PI * 2);
+  ctx.moveTo(0, h * 0.9);
+  ctx.bezierCurveTo(-h, h * 0.1, -h, -h * 0.5, 0, -h * 0.1);
+  ctx.bezierCurveTo(h, -h * 0.5, h, h * 0.1, 0, h * 0.9);
+  ctx.closePath();
   ctx.fill();
-  
-  // 主体
-  const gradient = ctx.createLinearGradient(0, -s * 0.5, 0, s * 0.5);
-  gradient.addColorStop(0, '#fff');
-  gradient.addColorStop(1, color);
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  ctx.arc(-s * 0.25, s * 0.05, s * 0.4, 0, Math.PI * 2);
-  ctx.arc(s * 0.25, -s * 0.05, s * 0.35, 0, Math.PI * 2);
-  ctx.arc(s * 0.55, s * 0.15, s * 0.25, 0, Math.PI * 2);
-  ctx.arc(0, s * 0.25, s * 0.3, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.stroke();
 }
 
-function drawHouse(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  
-  // 房身阴影
-  ctx.fillStyle = 'rgba(0,0,0,0.15)';
-  ctx.fillRect(-s * 0.6 + 2, -s * 0.1 + 2, s * 1.2, s * 0.9);
-  
-  // 房身
-  const wallGradient = ctx.createLinearGradient(-s * 0.6, 0, s * 0.6, 0);
-  wallGradient.addColorStop(0, lightenColor(color, 20));
-  wallGradient.addColorStop(1, color);
-  ctx.fillStyle = wallGradient;
-  ctx.fillRect(-s * 0.6, -s * 0.1, s * 1.2, s * 0.9);
-  
+function drawMoon(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
+  ctx.beginPath();
+  ctx.arc(0, 0, s * 0.75, 0.4, Math.PI * 2 - 0.4);
+  ctx.arc(s * 0.35, -s * 0.1, s * 0.52, Math.PI * 1.45, Math.PI * 0.55, true);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+function drawCloud(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
+  ctx.beginPath();
+  ctx.arc(-s * 0.3, s * 0.1, s * 0.38, 0, Math.PI * 2);
+  ctx.arc(s * 0.15, -s * 0.1, s * 0.35, 0, Math.PI * 2);
+  ctx.arc(s * 0.5, s * 0.15, s * 0.24, 0, Math.PI * 2);
+  ctx.arc(0, s * 0.3, s * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+  // 描边用单独的轮廓
+  ctx.beginPath();
+  ctx.arc(-s * 0.3, s * 0.1, s * 0.38, Math.PI * 0.9, Math.PI * 1.9);
+  ctx.arc(s * 0.15, -s * 0.1, s * 0.35, Math.PI * 1.3, Math.PI * 0.3);
+  ctx.arc(s * 0.5, s * 0.15, s * 0.24, Math.PI * 1.5, Math.PI * 0.5);
+  ctx.stroke();
+}
+
+function drawHouse(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
+  // 墙体
+  ctx.fillRect(-s * 0.6, -s * 0.05, s * 1.2, s * 0.85);
+  ctx.strokeRect(-s * 0.6, -s * 0.05, s * 1.2, s * 0.85);
   // 屋顶
-  const roofGradient = ctx.createLinearGradient(0, -s * 0.8, 0, -s * 0.1);
-  roofGradient.addColorStop(0, darkenColor(color, 20));
-  roofGradient.addColorStop(1, darkenColor(color, 10));
-  ctx.fillStyle = roofGradient;
   ctx.beginPath();
-  ctx.moveTo(-s * 0.8, -s * 0.1);
+  ctx.moveTo(-s * 0.8, -s * 0.05);
   ctx.lineTo(0, -s * 0.75);
-  ctx.lineTo(s * 0.8, -s * 0.1);
+  ctx.lineTo(s * 0.8, -s * 0.05);
   ctx.closePath();
   ctx.fill();
-  
-  // 门
-  ctx.fillStyle = '#8B5A2B';
-  ctx.fillRect(-s * 0.12, s * 0.2, s * 0.24, s * 0.6);
-  
-  // 窗户
-  ctx.fillStyle = '#87CEEB';
-  ctx.fillRect(-s * 0.45, s * 0.1, s * 0.2, s * 0.2);
-  ctx.fillRect(s * 0.25, s * 0.1, s * 0.2, s * 0.2);
-  
-  // 窗框
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(-s * 0.45, s * 0.1, s * 0.2, s * 0.2);
-  ctx.strokeRect(s * 0.25, s * 0.1, s * 0.2, s * 0.2);
+  ctx.stroke();
+  // 门 — 用白色
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = stroke;
+  ctx.fillRect(-s * 0.12, s * 0.3, s * 0.24, s * 0.5);
+  ctx.strokeRect(-s * 0.12, s * 0.3, s * 0.24, s * 0.5);
+  // 窗户 — 用白色
+  ctx.fillRect(-s * 0.45, s * 0.12, s * 0.2, s * 0.18);
+  ctx.strokeRect(-s * 0.45, s * 0.12, s * 0.2, s * 0.18);
+  ctx.fillRect(s * 0.25, s * 0.12, s * 0.2, s * 0.18);
+  ctx.strokeRect(s * 0.25, s * 0.12, s * 0.2, s * 0.18);
 }
 
-function drawDiamond(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  
-  // 外圈发光
-  ctx.fillStyle = color + '40';
-  ctx.beginPath();
-  ctx.moveTo(0, -s * 1.05);
-  ctx.lineTo(s * 0.95, 0);
-  ctx.lineTo(0, s * 1.05);
-  ctx.lineTo(-s * 0.95, 0);
-  ctx.closePath();
-  ctx.fill();
-  
-  // 主体渐变
-  const gradient = ctx.createLinearGradient(-s, -s, s, s);
-  gradient.addColorStop(0, lightenColor(color, 50));
-  gradient.addColorStop(0.5, color);
-  gradient.addColorStop(1, darkenColor(color, 20));
-  ctx.fillStyle = gradient;
+function drawDiamond(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
   ctx.beginPath();
   ctx.moveTo(0, -s * 0.9);
-  ctx.lineTo(s * 0.8, 0);
+  ctx.lineTo(s * 0.7, 0);
   ctx.lineTo(0, s * 0.9);
-  ctx.lineTo(-s * 0.8, 0);
+  ctx.lineTo(-s * 0.7, 0);
   ctx.closePath();
   ctx.fill();
-  
-  // 内部线条
-  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+  ctx.stroke();
+  // 内部折线
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(-s * 0.4, 0);
-  ctx.lineTo(0, -s * 0.5);
-  ctx.lineTo(s * 0.4, 0);
+  ctx.moveTo(-s * 0.35, 0);
+  ctx.lineTo(0, -s * 0.45);
+  ctx.lineTo(s * 0.35, 0);
   ctx.stroke();
-  
-  // 高光
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
   ctx.beginPath();
-  ctx.moveTo(-s * 0.3, -s * 0.1);
-  ctx.lineTo(-s * 0.1, -s * 0.4);
-  ctx.lineTo(s * 0.1, -s * 0.1);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawTriangle(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  
-  // 阴影
-  ctx.fillStyle = 'rgba(0,0,0,0.15)';
-  ctx.beginPath();
-  ctx.moveTo(2, -s * 0.75 + 2);
-  ctx.lineTo(s * 0.85 + 2, s * 0.55 + 2);
-  ctx.lineTo(-s * 0.85 + 2, s * 0.55 + 2);
-  ctx.closePath();
-  ctx.fill();
-  
-  // 主体
-  const gradient = ctx.createLinearGradient(0, -s * 0.8, 0, s * 0.6);
-  gradient.addColorStop(0, lightenColor(color, 30));
-  gradient.addColorStop(1, color);
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  ctx.moveTo(0, -s * 0.75);
-  ctx.lineTo(s * 0.85, s * 0.55);
-  ctx.lineTo(-s * 0.85, s * 0.55);
-  ctx.closePath();
-  ctx.fill();
-  
-  // 边框
-  ctx.strokeStyle = darkenColor(color, 20);
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  
-  // 高光
-  ctx.fillStyle = 'rgba(255,255,255,0.3)';
-  ctx.beginPath();
-  ctx.moveTo(0, -s * 0.5);
-  ctx.lineTo(s * 0.25, s * 0.1);
-  ctx.lineTo(-s * 0.25, s * 0.1);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawFlower(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  const petalCount = 6;
-  
-  // 花瓣
-  for (let i = 0; i < petalCount; i++) {
-    const angle = (i * Math.PI * 2) / petalCount;
-    ctx.save();
-    ctx.rotate(angle);
-    
-    const gradient = ctx.createRadialGradient(0, -s * 0.5, 0, 0, -s * 0.5, s * 0.35);
-    gradient.addColorStop(0, lightenColor(color, 40));
-    gradient.addColorStop(1, color);
-    ctx.fillStyle = gradient;
-    
-    ctx.beginPath();
-    ctx.ellipse(0, -s * 0.5, s * 0.25, s * 0.4, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-  
-  // 花心
-  const centerGradient = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 0.25);
-  centerGradient.addColorStop(0, '#FFD700');
-  centerGradient.addColorStop(1, '#FFA500');
-  ctx.fillStyle = centerGradient;
-  ctx.beginPath();
-  ctx.arc(0, 0, s * 0.25, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawRing(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  
-  // 外圈发光
-  ctx.fillStyle = color + '30';
-  ctx.beginPath();
-  ctx.arc(0, 0, s * 0.95, 0, Math.PI * 2);
-  ctx.arc(0, 0, s * 0.45, 0, Math.PI * 2, true);
-  ctx.fill();
-  
-  // 主体
-  const gradient = ctx.createLinearGradient(-s, -s, s, s);
-  gradient.addColorStop(0, lightenColor(color, 30));
-  gradient.addColorStop(0.5, color);
-  gradient.addColorStop(1, darkenColor(color, 20));
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  ctx.arc(0, 0, s * 0.85, 0, Math.PI * 2);
-  ctx.arc(0, 0, s * 0.5, 0, Math.PI * 2, true);
-  ctx.fill();
-  
-  // 高光
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(0, 0, s * 0.7, -Math.PI * 0.7, -Math.PI * 0.2);
+  ctx.moveTo(-s * 0.7, 0);
+  ctx.lineTo(s * 0.7, 0);
   ctx.stroke();
 }
 
-function drawBolt(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  
-  // 外圈发光
-  ctx.fillStyle = color + '40';
+function drawBolt(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
   ctx.beginPath();
-  drawBoltPath(ctx, s * 1.1, 0, 0);
-  ctx.fill();
-  
-  // 主体
-  const gradient = ctx.createLinearGradient(0, -s, 0, s);
-  gradient.addColorStop(0, lightenColor(color, 40));
-  gradient.addColorStop(0.5, color);
-  gradient.addColorStop(1, darkenColor(color, 10));
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  drawBoltPath(ctx, s, 0, 0);
-  ctx.fill();
-  
-  // 高光
-  ctx.fillStyle = 'rgba(255,255,255,0.5)';
-  ctx.beginPath();
-  ctx.moveTo(-s * 0.1, -s * 0.6);
-  ctx.lineTo(s * 0.05, -s * 0.1);
-  ctx.lineTo(-s * 0.15, -s * 0.1);
+  ctx.moveTo(s * 0.1, -s * 0.85);
+  ctx.lineTo(-s * 0.4, -s * 0.05);
+  ctx.lineTo(-s * 0.05, -s * 0.05);
+  ctx.lineTo(-s * 0.25, s * 0.85);
+  ctx.lineTo(s * 0.35, s * 0.05);
+  ctx.lineTo(s * 0.05, s * 0.05);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
 }
 
-function drawBoltPath(ctx: any, s: number, cx: number, cy: number): void {
-  ctx.moveTo(cx + s * 0.1, cy - s * 0.9);
-  ctx.lineTo(cx - s * 0.4, cy - s * 0.05);
-  ctx.lineTo(cx - s * 0.05, cy - s * 0.05);
-  ctx.lineTo(cx - s * 0.25, cy + s * 0.9);
-  ctx.lineTo(cx + s * 0.35, cy + s * 0.05);
-  ctx.lineTo(cx + s * 0.05, cy + s * 0.05);
-  ctx.closePath();
-}
-
-function drawLeaf(ctx: any, size: number, color: string): void {
-  const s = size / 2;
-  
-  // 主体
-  const gradient = ctx.createLinearGradient(-s * 0.5, 0, s * 0.5, 0);
-  gradient.addColorStop(0, color);
-  gradient.addColorStop(0.5, lightenColor(color, 20));
-  gradient.addColorStop(1, color);
-  ctx.fillStyle = gradient;
-  
+function drawLeaf(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
   ctx.beginPath();
-  ctx.moveTo(0, -s * 0.9);
-  ctx.bezierCurveTo(s * 0.8, -s * 0.5, s * 0.8, s * 0.3, 0, s * 0.9);
-  ctx.bezierCurveTo(-s * 0.8, s * 0.3, -s * 0.8, -s * 0.5, 0, -s * 0.9);
+  ctx.moveTo(0, -s * 0.85);
+  ctx.bezierCurveTo(s * 0.75, -s * 0.5, s * 0.75, s * 0.3, 0, s * 0.85);
+  ctx.bezierCurveTo(-s * 0.75, s * 0.3, -s * 0.75, -s * 0.5, 0, -s * 0.85);
+  ctx.closePath();
   ctx.fill();
-  
+  ctx.stroke();
   // 叶脉
-  ctx.strokeStyle = darkenColor(color, 30);
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(0, -s * 0.7);
-  ctx.lineTo(0, s * 0.7);
+  ctx.moveTo(0, -s * 0.6);
+  ctx.lineTo(0, s * 0.6);
   ctx.stroke();
-  
-  // 侧脉
   ctx.lineWidth = 1;
-  for (let i = 0; i < 4; i++) {
-    const y = -s * 0.4 + i * s * 0.3;
+  for (let i = 0; i < 3; i++) {
+    const y = -s * 0.3 + i * s * 0.3;
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.quadraticCurveTo(s * 0.25, y - s * 0.1, s * 0.4, y);
+    ctx.lineTo(s * 0.3, y - s * 0.08);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.quadraticCurveTo(-s * 0.25, y - s * 0.1, -s * 0.4, y);
+    ctx.lineTo(-s * 0.3, y - s * 0.08);
     ctx.stroke();
   }
 }
 
-// 颜色工具函数
-function lightenColor(hex: string, percent: number): string {
-  const num = parseInt(hex.replace('#', ''), 16);
-  const amt = Math.round(2.55 * percent);
-  const R = Math.min((num >> 16) + amt, 255);
-  const G = Math.min((num >> 8 & 0x00FF) + amt, 255);
-  const B = Math.min((num & 0x0000FF) + amt, 255);
-  return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+function drawShield(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.85);
+  ctx.lineTo(s * 0.7, -s * 0.5);
+  ctx.lineTo(s * 0.7, s * 0.1);
+  ctx.quadraticCurveTo(s * 0.7, s * 0.6, 0, s * 0.9);
+  ctx.quadraticCurveTo(-s * 0.7, s * 0.6, -s * 0.7, s * 0.1);
+  ctx.lineTo(-s * 0.7, -s * 0.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // 中心对勾
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.25, s * 0.05);
+  ctx.lineTo(-s * 0.05, s * 0.3);
+  ctx.lineTo(s * 0.3, -s * 0.2);
+  ctx.stroke();
 }
 
-function darkenColor(hex: string, percent: number): string {
-  const num = parseInt(hex.replace('#', ''), 16);
-  const amt = Math.round(2.55 * percent);
-  const R = Math.max((num >> 16) - amt, 0);
-  const G = Math.max((num >> 8 & 0x00FF) - amt, 0);
-  const B = Math.max((num & 0x0000FF) - amt, 0);
-  return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+function drawBell(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
+  // 铃身
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.55, s * 0.4);
+  ctx.quadraticCurveTo(-s * 0.55, -s * 0.2, -s * 0.35, -s * 0.5);
+  ctx.quadraticCurveTo(-s * 0.15, -s * 0.8, 0, -s * 0.8);
+  ctx.quadraticCurveTo(s * 0.15, -s * 0.8, s * 0.35, -s * 0.5);
+  ctx.quadraticCurveTo(s * 0.55, -s * 0.2, s * 0.55, s * 0.4);
+  ctx.lineTo(-s * 0.55, s * 0.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // 底部横杠
+  ctx.fillRect(-s * 0.7, s * 0.4, s * 1.4, s * 0.12);
+  ctx.strokeRect(-s * 0.7, s * 0.4, s * 1.4, s * 0.12);
+  // 铃锤
+  ctx.beginPath();
+  ctx.arc(0, s * 0.65, s * 0.12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // 顶部小环
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.85, s * 0.08, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+function drawFlame(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
+  // 外焰
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.9);
+  ctx.bezierCurveTo(s * 0.15, -s * 0.6, s * 0.6, -s * 0.2, s * 0.5, s * 0.3);
+  ctx.bezierCurveTo(s * 0.45, s * 0.7, s * 0.2, s * 0.9, 0, s * 0.9);
+  ctx.bezierCurveTo(-s * 0.2, s * 0.9, -s * 0.45, s * 0.7, -s * 0.5, s * 0.3);
+  ctx.bezierCurveTo(-s * 0.6, -s * 0.2, -s * 0.15, -s * 0.6, 0, -s * 0.9);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // 内焰 — 浅色
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.3);
+  ctx.bezierCurveTo(s * 0.08, -s * 0.15, s * 0.25, s * 0.1, s * 0.18, s * 0.4);
+  ctx.bezierCurveTo(s * 0.1, s * 0.6, -s * 0.1, s * 0.6, -s * 0.18, s * 0.4);
+  ctx.bezierCurveTo(-s * 0.25, s * 0.1, -s * 0.08, -s * 0.15, 0, -s * 0.3);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawCrown(ctx: any, s: number, fill: string, stroke: string): void {
+  applyStyle(ctx, fill, stroke);
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.7, s * 0.5);
+  ctx.lineTo(-s * 0.7, -s * 0.1);
+  ctx.lineTo(-s * 0.35, s * 0.15);
+  ctx.lineTo(0, -s * 0.7);
+  ctx.lineTo(s * 0.35, s * 0.15);
+  ctx.lineTo(s * 0.7, -s * 0.1);
+  ctx.lineTo(s * 0.7, s * 0.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // 三颗宝石
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(-s * 0.35, s * 0.3, s * 0.07, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, s * 0.3, s * 0.07, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(s * 0.35, s * 0.3, s * 0.07, 0, Math.PI * 2);
+  ctx.fill();
 }

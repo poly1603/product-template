@@ -27,6 +27,10 @@ export interface HookContext {
 export interface ProductServerModule {
   /** 模块唯一名称 */
   name: string;
+  /** 模块版本 */
+  version?: string;
+  /** 模块描述 */
+  description?: string;
   /** NestJS Module 类 */
   module: Type<any>;
   /** 配置 schema（用于校验用户传入的配置） */

@@ -17,6 +17,10 @@ export { GlobalExceptionFilter } from './filters/http-exception.filter';
 export { TransformInterceptor, TimeoutInterceptor } from './interceptors/transform.interceptor';
 export type { ApiResponseFormat } from './interceptors/transform.interceptor';
 
+// ===== 日志 =====
+export { AppLogger } from './logger/app-logger';
+export type { AppLoggerOptions } from './logger/app-logger';
+
 // ===== 中间件 =====
 export { RequestLoggerMiddleware, RequestIdMiddleware, sanitizeData } from './middleware/request-logger.middleware';
 
@@ -24,5 +28,3 @@ export { RequestLoggerMiddleware, RequestIdMiddleware, sanitizeData } from './mi
 export { RolesGuard, PermissionsGuard, AdminGuard } from './guards/roles.guard';
 export { JwtAuthGuard } from './guards/jwt-auth.guard';
 
-// ===== 服务 =====
-export { AuditService } from './services/audit.service';

@@ -20,7 +20,7 @@
 import { createApp, type App } from 'vue';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import TDesign from 'tdesign-vue-next';
-import type { ProductAdminConfig, AdminMenuSection } from '@product/core/admin';
+import type { ProductAdminConfig, AdminMenuSection, ProductAdminModule } from '@product/core/admin';
 import AppShell from './AppShell.vue';
 import { getAccessToken } from '../auth';
 
@@ -46,7 +46,7 @@ export function createAdminApp(config: ProductAdminConfig): App {
   // 注册所有模块的路由
   for (const mod of sorted) {
     for (const route of mod.routes) {
-      router.addRoute(route as RouteRecordRaw);
+      router.addRoute(route);
     }
   }
 

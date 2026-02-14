@@ -1,0 +1,81 @@
+// @product/vehicle-module schema fragment
+
+enum VehicleStatus {
+  AVAILABLE
+  IN_USE
+  MAINTENANCE
+  RETIRED
+}
+
+enum VBookingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  IN_USE
+  COMPLETED
+}
+
+model Vehicle {
+  id          String        @id @default(cuid())
+  plateNumber String        @unique
+  brand       String?
+  modelName   String?
+  color       String?
+  status      VehicleStatus @default(AVAILABLE)
+  mileage     Float         @default(0)
+  isEnabled   Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  bookings     VehicleBooking[]
+  mileageLogs  VehicleMileageLog[]
+  maintenances VehicleMaintenance[]
+
+  @@index([status])
+}
+
+model VehicleBooking {
+  id        String         @id @default(cuid())
+  vehicleId String
+  vehicle   Vehicle        @relation(fields: [vehicleId], references: [id])
+  userId    String
+  purpose   String         @db.Text
+  startTime DateTime
+  endTime   DateTime
+  status    VBookingStatus @default(PENDING)
+  approvedBy String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([vehicleId])
+  @@index([userId])
+  @@index([status])
+}
+
+model VehicleMileageLog {
+  id           String   @id @default(cuid())
+  vehicleId    String
+  vehicle      Vehicle  @relation(fields: [vehicleId], references: [id])
+  userId       String
+  date         DateTime @db.Date
+  startMileage Float
+  endMileage   Float
+  route        String?
+  createdAt    DateTime @default(now())
+
+  @@index([vehicleId])
+}
+
+model VehicleMaintenance {
+  id          String    @id @default(cuid())
+  vehicleId   String
+  vehicle     Vehicle   @relation(fields: [vehicleId], references: [id])
+  type        String
+  description String?   @db.Text
+  cost        Float?
+  date        DateTime  @db.Date
+  nextDate    DateTime? @db.Date
+  createdAt   DateTime  @default(now())
+
+  @@index([vehicleId])
+}

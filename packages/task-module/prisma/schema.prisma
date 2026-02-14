@@ -1,0 +1,62 @@
+// @product/task-module schema fragment
+
+enum TaskPriorityLevel {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskState {
+  TODO
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+model TaskBoard {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  ownerId     String
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  lists TaskList[]
+
+  @@index([ownerId])
+}
+
+model TaskList {
+  id        String    @id @default(cuid())
+  boardId   String
+  board     TaskBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  name      String
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  tasks TaskItem[]
+
+  @@index([boardId])
+}
+
+model TaskItem {
+  id          String            @id @default(cuid())
+  listId      String
+  list        TaskList          @relation(fields: [listId], references: [id], onDelete: Cascade)
+  title       String
+  description String?           @db.Text
+  priority    TaskPriorityLevel @default(MEDIUM)
+  state       TaskState         @default(TODO)
+  assigneeId  String?
+  dueDate     DateTime?         @db.Date
+  tags        String?
+  sortOrder   Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([listId])
+  @@index([assigneeId])
+  @@index([state])
+}

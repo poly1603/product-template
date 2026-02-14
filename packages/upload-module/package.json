@@ -9,9 +9,14 @@
       "default": "./dist/server/index.js"
     }
   },
-  "files": ["dist", "server"],
+  "files": [
+    "dist",
+    "server"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.server.json"
+    "build": "tsc -p tsconfig.server.json",
+    "typecheck": "tsc -p tsconfig.server.json --noEmit",
+    "dev": "tsc -p tsconfig.server.json --watch"
   },
   "dependencies": {
     "@product/core": "workspace:*"
@@ -20,13 +25,15 @@
     "@product/server-common": "workspace:*",
     "@nestjs/common": ">=10.0.0",
     "@nestjs/core": ">=10.0.0",
-    "@nestjs/platform-express": ">=10.0.0"
+    "@nestjs/platform-express": ">=10.0.0",
+    "multer": ">=2.0.0"
   },
   "devDependencies": {
     "@product/server-common": "workspace:*",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
+    "multer": "^2.0.2",
     "@nestjs/swagger": "^11.0.0",
     "@types/express": "^5.0.6",
     "@types/multer": "^2.0.0",

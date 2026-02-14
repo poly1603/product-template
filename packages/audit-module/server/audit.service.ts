@@ -1,10 +1,21 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { AuditAction, AuditTarget, AUDIT_SERVICE } from '@product/core';
+import { PrismaService } from '@product/server-common';
+import { AuditAction, AuditTarget } from '@product/core';
 import type { IAuditService, AuditLogData, AuditContext } from '@product/core';
 
 export { AuditAction, AuditTarget };
 export type { AuditLogData, AuditContext };
+
+export interface AuditLogQueryDto {
+  page?: number;
+  pageSize?: number;
+  userId?: string;
+  action?: string;
+  target?: string;
+  startDate?: string;
+  endDate?: string;
+  search?: string;
+}
 
 @Injectable()
 export class AuditService implements IAuditService {
@@ -121,28 +132,31 @@ export class AuditService implements IAuditService {
     });
   }
 
-  async findAll(params: {
-    page?: number;
-    pageSize?: number;
-    userId?: string;
-    action?: string;
-    target?: string;
-    startDate?: Date;
-    endDate?: Date;
-  }) {
+  // ===== 查询 API =====
+
+  async findAll(query: AuditLogQueryDto) {
     if (!this.prisma.isConnected) {
       return { items: [], total: 0, page: 1, pageSize: 10, totalPages: 0 };
     }
 
-    const { page = 1, pageSize = 20, userId, action, target, startDate, endDate } = params;
+    const page = Number(query.page) || 1;
+    const pageSize = Math.min(Number(query.pageSize) || 20, 100);
     const where: any = {};
-    if (userId) where.userId = userId;
-    if (action) where.action = action;
-    if (target) where.target = target;
-    if (startDate || endDate) {
+
+    if (query.userId) where.userId = query.userId;
+    if (query.action) where.action = query.action;
+    if (query.target) where.target = query.target;
+    if (query.startDate || query.endDate) {
       where.createdAt = {};
-      if (startDate) where.createdAt.gte = startDate;
-      if (endDate) where.createdAt.lte = endDate;
+      if (query.startDate) where.createdAt.gte = new Date(query.startDate);
+      if (query.endDate) where.createdAt.lte = new Date(query.endDate);
+    }
+    if (query.search) {
+      where.OR = [
+        { target: { contains: query.search } },
+        { targetId: { contains: query.search } },
+        { action: { contains: query.search } },
+      ];
     }
 
     const [total, items] = await Promise.all([
@@ -159,7 +173,7 @@ export class AuditService implements IAuditService {
     ]);
 
     return {
-      items: items.map(item => ({
+      items: items.map((item: any) => ({
         ...item,
         details: item.details ? JSON.parse(item.details) : null,
       })),
@@ -177,7 +191,7 @@ export class AuditService implements IAuditService {
       orderBy: { createdAt: 'desc' },
       take: limit,
     });
-    return logs.map(log => ({
+    return logs.map((log: any) => ({
       ...log,
       details: log.details ? JSON.parse(log.details) : null,
     }));
@@ -193,9 +207,38 @@ export class AuditService implements IAuditService {
       orderBy: { createdAt: 'desc' },
       take: limit,
     });
-    return logs.map(log => ({
+    return logs.map((log: any) => ({
       ...log,
       details: log.details ? JSON.parse(log.details) : null,
     }));
+  }
+
+  async getStats() {
+    if (!this.prisma.isConnected) {
+      return { total: 0, today: 0, byAction: {}, byTarget: {} };
+    }
+
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
+    const [total, today, byAction, byTarget] = await Promise.all([
+      this.prisma.auditLog.count(),
+      this.prisma.auditLog.count({ where: { createdAt: { gte: todayStart } } }),
+      this.prisma.auditLog.groupBy({ by: ['action'], _count: true, orderBy: { _count: { action: 'desc' } }, take: 10 }),
+      this.prisma.auditLog.groupBy({ by: ['target'], _count: true, orderBy: { _count: { target: 'desc' } }, take: 10 }),
+    ]);
+
+    return {
+      total,
+      today,
+      byAction: byAction.reduce((acc: Record<string, number>, item: any) => {
+        acc[item.action] = item._count;
+        return acc;
+      }, {}),
+      byTarget: byTarget.reduce((acc: Record<string, number>, item: any) => {
+        acc[item.target] = item._count;
+        return acc;
+      }, {}),
+    };
   }
 }

@@ -1,0 +1,115 @@
+// @product/project-module schema fragment
+
+enum ProjStatus {
+  PLANNING
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum ProjTaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ProjTaskStatus {
+  TODO
+  IN_PROGRESS
+  REVIEW
+  DONE
+}
+
+model Project {
+  id          String     @id @default(cuid())
+  name        String
+  code        String     @unique
+  description String?    @db.Text
+  status      ProjStatus @default(PLANNING)
+  ownerId     String
+  startDate   DateTime?  @db.Date
+  endDate     DateTime?  @db.Date
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  members    ProjectMember[]
+  tasks      ProjectTask[]
+  milestones ProjectMilestone[]
+  workLogs   WorkLog[]
+
+  @@index([status])
+  @@index([ownerId])
+}
+
+model ProjectMember {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  role      String  @default("MEMBER")
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model ProjectTask {
+  id          String           @id @default(cuid())
+  projectId   String
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?          @db.Text
+  priority    ProjTaskPriority @default(MEDIUM)
+  status      ProjTaskStatus   @default(TODO)
+  assigneeId  String?
+  dueDate     DateTime?        @db.Date
+  estimateHours Float?
+  sortOrder   Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  comments TaskComment[]
+
+  @@index([projectId])
+  @@index([assigneeId])
+  @@index([status])
+}
+
+model ProjectMilestone {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String
+  dueDate   DateTime @db.Date
+  isDone    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model TaskComment {
+  id        String      @id @default(cuid())
+  taskId    String
+  task      ProjectTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  content   String      @db.Text
+  createdAt DateTime    @default(now())
+
+  @@index([taskId])
+}
+
+model WorkLog {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  date      DateTime @db.Date
+  hours     Float
+  description String? @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([date])
+}

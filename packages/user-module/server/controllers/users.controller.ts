@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '@product/server-common';
-import { UsersService, UserListQuery, CreateUserDto, UpdateUserDto } from '../services/users.service';
+import { UsersService, type UserListQuery, type CreateUserDto, type UpdateUserDto } from '../services/users.service';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -35,6 +35,21 @@ export class UsersController {
   @Get(':id')
   async findOne(@Param('id') id: string) {
     return this.usersService.findById(id);
+  }
+
+  @Get(':id/manager')
+  async getManager(@Param('id') id: string) {
+    return this.usersService.getManager(id);
+  }
+
+  @Get(':id/subordinates')
+  async getSubordinates(@Param('id') id: string) {
+    return this.usersService.getSubordinates(id);
+  }
+
+  @Get(':id/approval-chain')
+  async getApprovalChain(@Param('id') id: string) {
+    return this.usersService.getApprovalChain(id);
   }
 
   @Post()

@@ -1,7 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Request } from 'express';
+import { BusinessException, ErrorCodes } from '@product/core';
 import { SessionService } from './services/session.service';
 
 @Injectable()
@@ -19,9 +20,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const token = req.headers.authorization?.replace('Bearer ', '');
 
     if (token) {
-      const isValid = await this.sessionService.validate(token);
-      if (!isValid) {
-        throw new UnauthorizedException('会话已失效，请重新登录');
+      const status = await this.sessionService.validate(token);
+      if (status === 'revoked') {
+        throw new BusinessException(ErrorCodes.SESSION_REVOKED, '会话已被管理员终止');
+      }
+      if (status !== 'valid') {
+        throw new BusinessException(ErrorCodes.SESSION_EXPIRED, '会话已失效，请重新登录');
       }
     }
 

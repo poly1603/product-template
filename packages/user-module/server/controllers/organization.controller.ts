@@ -23,17 +23,17 @@ export class OrganizationController {
   }
 
   @Post()
-  async create(@Body() data: { name: string; code?: string; parentId?: string; description?: string; sort?: number; status?: 'ACTIVE' | 'INACTIVE' }) {
+  async create(@Body() data: { name: string; code?: string; parentId?: string; leaderId?: string; description?: string; sort?: number; status?: 'ACTIVE' | 'INACTIVE' }) {
     return this.orgService.create({
-      name: data.name, code: data.code, parentId: data.parentId,
+      name: data.name, code: data.code, parentId: data.parentId, leaderId: data.leaderId,
       description: data.description, sortOrder: data.sort ?? 0,
     });
   }
 
   @Patch(':id')
-  async update(@Param('id') id: string, @Body() data: { name?: string; code?: string; parentId?: string; description?: string; sort?: number; status?: 'ACTIVE' | 'INACTIVE' }) {
+  async update(@Param('id') id: string, @Body() data: { name?: string; code?: string; parentId?: string; leaderId?: string | null; description?: string; sort?: number; status?: 'ACTIVE' | 'INACTIVE' }) {
     return this.orgService.update(id, {
-      name: data.name, code: data.code, parentId: data.parentId,
+      name: data.name, code: data.code, parentId: data.parentId, leaderId: data.leaderId,
       description: data.description, sortOrder: data.sort,
       isEnabled: data.status === 'ACTIVE' ? true : data.status === 'INACTIVE' ? false : undefined,
     });

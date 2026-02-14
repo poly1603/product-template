@@ -32,6 +32,7 @@ export const ErrorCodes = {
   CAPTCHA_REQUIRED: 2008,
   CAPTCHA_INVALID: 2009,
   SESSION_EXPIRED: 2010,
+  SESSION_REVOKED: 2011,
 
   // 用户相关错误 3xxx
   USER_NOT_FOUND: 3000,
@@ -88,6 +89,7 @@ export const ErrorMessages: Record<number, string> = {
   [ErrorCodes.CAPTCHA_REQUIRED]: '请完成验证码验证',
   [ErrorCodes.CAPTCHA_INVALID]: '验证码错误',
   [ErrorCodes.SESSION_EXPIRED]: '会话已过期',
+  [ErrorCodes.SESSION_REVOKED]: '会话已被管理员终止',
 
   // 用户相关错误
   [ErrorCodes.USER_NOT_FOUND]: '用户不存在',

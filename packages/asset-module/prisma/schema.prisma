@@ -1,0 +1,82 @@
+// @product/asset-module schema fragment
+
+enum AssetStatus {
+  IDLE
+  IN_USE
+  MAINTENANCE
+  SCRAPPED
+}
+
+enum AssetAllocationType {
+  ALLOCATE
+  RETURN
+  TRANSFER
+}
+
+model AssetCategory {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  parentId  String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assets Asset[]
+
+  @@index([parentId])
+}
+
+model Asset {
+  id            String        @id @default(cuid())
+  code          String        @unique
+  name          String
+  categoryId    String
+  category      AssetCategory @relation(fields: [categoryId], references: [id])
+  brand         String?
+  modelName     String?
+  serialNumber  String?
+  purchaseDate  DateTime?     @db.Date
+  purchasePrice Float?
+  status        AssetStatus   @default(IDLE)
+  location      String?
+  currentUserId String?
+  remark        String?       @db.Text
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  allocations  AssetAllocation[]
+  maintenances AssetMaintenance[]
+
+  @@index([categoryId])
+  @@index([status])
+  @@index([currentUserId])
+}
+
+model AssetAllocation {
+  id         String              @id @default(cuid())
+  assetId    String
+  asset      Asset               @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  type       AssetAllocationType
+  fromUserId String?
+  toUserId   String?
+  operatorId String
+  remark     String?
+  createdAt  DateTime            @default(now())
+
+  @@index([assetId])
+}
+
+model AssetMaintenance {
+  id          String   @id @default(cuid())
+  assetId     String
+  asset       Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  type        String
+  description String?  @db.Text
+  cost        Float?
+  startDate   DateTime @db.Date
+  endDate     DateTime? @db.Date
+  createdAt   DateTime @default(now())
+
+  @@index([assetId])
+}

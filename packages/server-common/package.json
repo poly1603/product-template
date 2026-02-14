@@ -12,14 +12,19 @@
       "require": "./dist/index.js"
     }
   },
-  "files": ["dist", "src"],
+  "files": [
+    "dist",
+    "src"
+  ],
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@product/core": "workspace:*"
+    "@product/core": "workspace:*",
+    "winston": "^3.19.0",
+    "winston-daily-rotate-file": "^5.0.0"
   },
   "peerDependencies": {
     "@nestjs/common": ">=10.0.0",
@@ -29,19 +34,23 @@
     "ioredis": ">=5.0.0"
   },
   "peerDependenciesMeta": {
-    "@prisma/client": { "optional": true },
-    "ioredis": { "optional": true }
+    "@prisma/client": {
+      "optional": true
+    },
+    "ioredis": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/passport": "^11.0.0",
     "@prisma/client": "^6.16.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.3.1",
     "ioredis": "^5.7.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "typescript": "^5.9.2",
-    "@types/node": "^24.3.1",
-    "@types/express": "^5.0.6"
+    "typescript": "^5.9.2"
   }
 }

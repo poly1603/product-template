@@ -7,6 +7,48 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// @product/addressbook-module schema fragment
+
+
+model ExternalContact {
+  id        String   @id @default(cuid())
+  name      String
+  company   String?
+  phone     String?
+  email     String?
+  address   String?
+  remark    String?  @db.Text
+  ownerId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  groups ContactGroupMember[]
+
+  @@index([ownerId])
+}
+
+model ContactGroup {
+  id        String   @id @default(cuid())
+  name      String
+  ownerId   String
+  createdAt DateTime @default(now())
+
+  members ContactGroupMember[]
+
+  @@index([ownerId])
+}
+
+model ContactGroupMember {
+  id        String          @id @default(cuid())
+  groupId   String
+  group     ContactGroup    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  contactId String
+  contact   ExternalContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+
+  @@unique([groupId, contactId])
+}
+
 // ============================================
 // App Configuration (Mobile app settings)
 
@@ -62,6 +104,242 @@ model AppRelease {
   @@index([platform])
   @@index([isLatest])
   @@index([publishedAt])
+}
+
+// @product/asset-module schema fragment
+
+
+enum AssetStatus {
+  IDLE
+  IN_USE
+  MAINTENANCE
+  SCRAPPED
+}
+
+enum AssetAllocationType {
+  ALLOCATE
+  RETURN
+  TRANSFER
+}
+
+model AssetCategory {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  parentId  String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assets Asset[]
+
+  @@index([parentId])
+}
+
+model Asset {
+  id            String        @id @default(cuid())
+  code          String        @unique
+  name          String
+  categoryId    String
+  category      AssetCategory @relation(fields: [categoryId], references: [id])
+  brand         String?
+  modelName     String?
+  serialNumber  String?
+  purchaseDate  DateTime?     @db.Date
+  purchasePrice Float?
+  status        AssetStatus   @default(IDLE)
+  location      String?
+  currentUserId String?
+  remark        String?       @db.Text
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  allocations  AssetAllocation[]
+  maintenances AssetMaintenance[]
+
+  @@index([categoryId])
+  @@index([status])
+  @@index([currentUserId])
+}
+
+model AssetAllocation {
+  id         String              @id @default(cuid())
+  assetId    String
+  asset      Asset               @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  type       AssetAllocationType
+  fromUserId String?
+  toUserId   String?
+  operatorId String
+  remark     String?
+  createdAt  DateTime            @default(now())
+
+  @@index([assetId])
+}
+
+model AssetMaintenance {
+  id          String   @id @default(cuid())
+  assetId     String
+  asset       Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  type        String
+  description String?  @db.Text
+  cost        Float?
+  startDate   DateTime @db.Date
+  endDate     DateTime? @db.Date
+  createdAt   DateTime @default(now())
+
+  @@index([assetId])
+}
+
+// @product/attendance-module schema fragment
+
+
+enum CheckType {
+  CHECK_IN
+  CHECK_OUT
+}
+
+enum AttendanceStatus {
+  NORMAL
+  LATE
+  EARLY
+  ABSENT
+  LEAVE
+  OVERTIME
+}
+
+model AttendanceRule {
+  id              String   @id @default(cuid())
+  name            String
+  checkInTime     String   @default("09:00")
+  checkOutTime    String   @default("18:00")
+  lateThreshold   Int      @default(15)
+  earlyThreshold  Int      @default(15)
+  isDefault       Boolean  @default(false)
+  isEnabled       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isDefault])
+}
+
+model ShiftType {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  startTime   String
+  endTime     String
+  color       String?
+  isEnabled   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model WorkSchedule {
+  id        String   @id @default(cuid())
+  userId    String
+  date      DateTime @db.Date
+  shiftCode String?
+  isRestDay Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
+}
+
+model AttendanceRecord {
+  id        String           @id @default(cuid())
+  userId    String
+  date      DateTime         @db.Date
+  checkType CheckType
+  checkTime DateTime
+  location  String?
+  device    String?
+  status    AttendanceStatus @default(NORMAL)
+  remark    String?
+  createdAt DateTime         @default(now())
+
+  @@index([userId])
+  @@index([date])
+  @@index([userId, date])
+}
+
+model AttendanceSummary {
+  id            String   @id @default(cuid())
+  userId        String
+  month         String
+  workDays      Int      @default(0)
+  actualDays    Int      @default(0)
+  lateDays      Int      @default(0)
+  earlyDays     Int      @default(0)
+  absentDays    Int      @default(0)
+  leaveDays     Int      @default(0)
+  overtimeHours Float    @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, month])
+  @@index([month])
+}
+
+// ============================================
+// AuditLog (审计日志)
+
+// ============================================
+
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  target    String
+  targetId  String?
+  details   String?  @db.Text
+  ip        String?
+  userAgent String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([target])
+  @@index([createdAt])
+}
+
+// ============================================
+// SystemLog (系统运行日志)
+
+// ============================================
+
+
+model SystemLog {
+  id         String   @id @default(cuid())
+  level      String   // ERROR, WARN, INFO, DEBUG
+  category   String   // HTTP, Exception, Bootstrap, etc.
+  message    String   @db.Text
+
+  // 请求上下文
+  method     String?
+  url        String?  @db.VarChar(2048)
+  statusCode Int?
+  duration   Int?     // ms
+  ip         String?
+  userId     String?
+  requestId  String?
+  userAgent  String?  @db.Text
+
+  // 错误上下文
+  stack      String?  @db.Text
+  errorCode  Int?
+
+  createdAt  DateTime @default(now())
+
+  @@index([level])
+  @@index([category])
+  @@index([statusCode])
+  @@index([requestId])
+  @@index([createdAt])
 }
 
 // @product/auth-module schema fragment
@@ -143,6 +421,7 @@ model UserSession {
 
   // 状态
   isActive     Boolean  @default(true)
+  revokedAt    DateTime?
   lastActiveAt DateTime @default(now())
   expiresAt    DateTime
 
@@ -279,6 +558,1140 @@ model SystemConfig {
   @@index([category])
 }
 
+// @product/contract-module schema fragment
+
+
+enum ContractStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  EXPIRED
+  TERMINATED
+}
+
+enum ContractType {
+  SALES
+  PURCHASE
+  SERVICE
+  EMPLOYMENT
+  OTHER
+}
+
+model ContractTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  content   String   @db.LongText
+  isEnabled Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isEnabled])
+}
+
+model Contract {
+  id         String         @id @default(cuid())
+  code       String         @unique
+  title      String
+  type       ContractType   @default(OTHER)
+  partyA     String
+  partyB     String
+  amount     Float          @default(0)
+  status     ContractStatus @default(DRAFT)
+  signDate   DateTime?      @db.Date
+  startDate  DateTime?      @db.Date
+  endDate    DateTime?      @db.Date
+  content    String?        @db.LongText
+  attachment String?
+  ownerId    String
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  reminders ContractReminder[]
+
+  @@index([status])
+  @@index([ownerId])
+  @@index([endDate])
+}
+
+model ContractReminder {
+  id         String   @id @default(cuid())
+  contractId String
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  type       String
+  remindDate DateTime @db.Date
+  message    String?
+  isSent     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([contractId])
+  @@index([remindDate])
+}
+
+// @product/document-module schema fragment
+
+
+enum KbDocPermission {
+  VIEW
+  EDIT
+  ADMIN
+}
+
+enum KbDocStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model DocFolder {
+  id        String      @id @default(cuid())
+  name      String
+  parentId  String?
+  ownerId   String
+  sortOrder Int         @default(0)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  documents KbDocument[]
+
+  @@index([parentId])
+  @@index([ownerId])
+}
+
+model KbDocument {
+  id        String      @id @default(cuid())
+  folderId  String?
+  folder    DocFolder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  title     String
+  content   String      @db.LongText
+  status    KbDocStatus @default(DRAFT)
+  ownerId   String
+  isDeleted Boolean     @default(false)
+  deletedAt DateTime?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  versions  DocumentVersion[]
+  shares    DocumentShare[]
+
+  @@index([folderId])
+  @@index([ownerId])
+  @@index([status])
+  @@index([isDeleted])
+}
+
+model DocumentVersion {
+  id         String     @id @default(cuid())
+  documentId String
+  document   KbDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version    Int
+  content    String     @db.LongText
+  editedBy   String
+  createdAt  DateTime   @default(now())
+
+  @@index([documentId])
+}
+
+model DocumentShare {
+  id         String          @id @default(cuid())
+  documentId String
+  document   KbDocument      @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId     String
+  permission KbDocPermission @default(VIEW)
+  createdAt  DateTime        @default(now())
+
+  @@unique([documentId, userId])
+  @@index([userId])
+}
+
+// @product/expense-module schema fragment
+
+
+enum ExpenseStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  PAID
+}
+
+model ExpenseCategory {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  description String?
+  isEnabled   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  items ExpenseItem[]
+
+  @@index([isEnabled])
+}
+
+model ExpenseReport {
+  id              String        @id @default(cuid())
+  userId          String
+  title           String
+  totalAmount     Float         @default(0)
+  status          ExpenseStatus @default(DRAFT)
+  tripId          String?
+  approvedAt      DateTime?
+  paidAt          DateTime?
+  rejectReason    String?       @db.Text
+  remark          String?       @db.Text
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  items ExpenseItem[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model ExpenseItem {
+  id          String          @id @default(cuid())
+  reportId    String
+  report      ExpenseReport   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    ExpenseCategory @relation(fields: [categoryId], references: [id])
+  amount      Float
+  date        DateTime        @db.Date
+  description String?         @db.Text
+  attachment  String?
+  createdAt   DateTime        @default(now())
+
+  @@index([reportId])
+  @@index([categoryId])
+}
+
+// @product/hr-module schema fragment
+// 由 merge-schema 工具合并到 apps/api/prisma/schema.prisma
+
+// ═══════════════════════════════════════════
+// 枚举
+
+// ═══════════════════════════════════════════
+
+
+enum LeaveUnit {
+  DAY
+  HOUR
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum RequestType {
+  LEAVE
+  OVERTIME
+  COMP_LEAVE
+  BUSINESS_TRIP
+  GOING_OUT
+  CONFIRMATION
+  RESIGNATION
+}
+
+enum ApprovalAction {
+  APPROVE
+  REJECT
+}
+
+enum OvertimeCompType {
+  SALARY
+  COMP_LEAVE
+}
+
+// ═══════════════════════════════════════════
+// 假期类型配置
+
+// ═══════════════════════════════════════════
+
+
+model LeaveType {
+  id                String    @id @default(cuid())
+  name              String
+  code              String    @unique
+  description       String?   @db.Text
+  unit              LeaveUnit @default(DAY)
+  hoursPerDay       Float     @default(8)
+  defaultHours      Float     @default(0)
+  maxHours          Float     @default(0)
+  isPaid            Boolean   @default(true)
+  needBalance       Boolean   @default(true)
+  affectsAttendance Boolean   @default(true)
+  isEnabled         Boolean   @default(true)
+  sortOrder         Int       @default(0)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  balances LeaveBalance[]
+  requests LeaveRequest[]
+
+  @@index([isEnabled])
+}
+
+// ═══════════════════════════════════════════
+// 假期余额（统一以小时存储）
+
+// ═══════════════════════════════════════════
+
+
+model LeaveBalance {
+  id          String    @id @default(cuid())
+  userId      String
+  typeId      String
+  type        LeaveType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+  year        Int
+  totalHours  Float     @default(0)
+  usedHours   Float     @default(0)
+  frozenHours Float     @default(0)
+  memo        String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, typeId, year])
+  @@index([userId, year])
+}
+
+// ═══════════════════════════════════════════
+// 加班余额（可调休小时数）
+
+// ═══════════════════════════════════════════
+
+
+model OvertimeBalance {
+  id          String   @id @default(cuid())
+  userId      String
+  year        Int
+  totalHours  Float    @default(0)
+  usedHours   Float    @default(0)
+  frozenHours Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, year])
+}
+
+// ═══════════════════════════════════════════
+// 请假申请
+
+// ═══════════════════════════════════════════
+
+
+model LeaveRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  typeId            String
+  type              LeaveType     @relation(fields: [typeId], references: [id])
+  startTime         DateTime
+  endTime           DateTime
+  duration          Float
+  reason            String        @db.Text
+  attachments       String?       @db.Text
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([typeId])
+  @@index([status])
+  @@index([currentApproverId])
+  @@index([startTime, endTime])
+  @@index([userId, status, startTime])
+}
+
+// ═══════════════════════════════════════════
+// 加班申请
+
+// ═══════════════════════════════════════════
+
+
+model OvertimeRequest {
+  id                String           @id @default(cuid())
+  userId            String
+  startTime         DateTime
+  endTime           DateTime
+  duration          Float
+  reason            String           @db.Text
+  compType          OvertimeCompType @default(COMP_LEAVE)
+  status            RequestStatus    @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+  @@index([startTime, endTime])
+}
+
+// ═══════════════════════════════════════════
+// 调休申请
+
+// ═══════════════════════════════════════════
+
+
+model CompLeaveRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  startTime         DateTime
+  endTime           DateTime
+  duration          Float
+  reason            String        @db.Text
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+}
+
+// ═══════════════════════════════════════════
+// 出差申请
+
+// ═══════════════════════════════════════════
+
+
+model BusinessTripRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  destination       String
+  startTime         DateTime
+  endTime           DateTime
+  duration          Float
+  purpose           String        @db.Text
+  transportation    String?
+  estimatedCost     Float?
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+  @@index([startTime, endTime])
+}
+
+// ═══════════════════════════════════════════
+// 外出申请
+
+// ═══════════════════════════════════════════
+
+
+model GoingOutRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  destination       String
+  startTime         DateTime
+  endTime           DateTime
+  duration          Float
+  purpose           String        @db.Text
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+}
+
+// ═══════════════════════════════════════════
+// 转正申请
+
+// ═══════════════════════════════════════════
+
+
+model ConfirmationRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  hireDate          DateTime
+  expectedDate      DateTime
+  probationMonths   Int           @default(3)
+  selfEvaluation    String        @db.Text
+  achievements      String?       @db.Text
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+}
+
+// ═══════════════════════════════════════════
+// 离职申请
+
+// ═══════════════════════════════════════════
+
+
+model ResignationRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  applyDate         DateTime
+  expectedLastDay   DateTime
+  reason            String        @db.Text
+  handoverPlan      String?       @db.Text
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+}
+
+// ═══════════════════════════════════════════
+// 统一审批记录（多态关联所有申请类型）
+
+// ═══════════════════════════════════════════
+
+
+model HrApproval {
+  id          String         @id @default(cuid())
+  requestType RequestType
+  requestId   String
+  approverId  String
+  action      ApprovalAction
+  comment     String?        @db.Text
+  level       Int
+  createdAt   DateTime       @default(now())
+
+  @@index([requestType, requestId])
+  @@index([approverId])
+}
+
+// @product/meeting-module schema fragment
+
+
+enum MeetingBookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum MeetingRoomStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+model MeetingRoom {
+  id          String            @id @default(cuid())
+  name        String
+  location    String?
+  capacity    Int               @default(10)
+  equipment   String?           @db.Text
+  status      MeetingRoomStatus @default(AVAILABLE)
+  isEnabled   Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  bookings MeetingBooking[]
+
+  @@index([isEnabled])
+}
+
+model MeetingBooking {
+  id          String               @id @default(cuid())
+  roomId      String
+  room        MeetingRoom          @relation(fields: [roomId], references: [id])
+  organizerId String
+  title       String
+  description String?              @db.Text
+  startTime   DateTime
+  endTime     DateTime
+  status      MeetingBookingStatus @default(PENDING)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  attendees MeetingAttendee[]
+  minutes   MeetingMinutes?
+
+  @@index([roomId])
+  @@index([organizerId])
+  @@index([startTime, endTime])
+  @@index([status])
+}
+
+model MeetingAttendee {
+  id        String         @id @default(cuid())
+  bookingId String
+  booking   MeetingBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  userId    String
+  isRequired Boolean       @default(true)
+  hasAccepted Boolean      @default(false)
+  createdAt DateTime       @default(now())
+
+  @@unique([bookingId, userId])
+  @@index([userId])
+}
+
+model MeetingMinutes {
+  id        String         @id @default(cuid())
+  bookingId String         @unique
+  booking   MeetingBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  content   String         @db.Text
+  createdBy String
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
+// ============================================
+// Notification (通知主表)
+
+// ============================================
+
+
+model Notification {
+  id          String             @id @default(cuid())
+  title       String
+  content     String             @db.LongText
+  type        NotificationType   @default(SYSTEM)
+  priority    NotificationPriority @default(NORMAL)
+
+  // 目标范围
+  scope       NotificationScope  @default(ALL)
+  scopeTarget String?            @db.Text  // JSON: 当 scope=ROLE 时存角色列表, scope=USER 时存用户 ID 列表
+
+  // 发送者
+  senderId    String?
+  sender      User?              @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  // 发布状态
+  isPublished Boolean            @default(false)
+  publishedAt DateTime?
+  expiresAt   DateTime?
+
+  // 扩展元数据 (JSON: 跳转链接、图标、附件等)
+  metadata    String?            @db.Text
+
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  recipients  NotificationRecipient[]
+
+  @@index([type])
+  @@index([isPublished])
+  @@index([publishedAt])
+  @@index([senderId])
+  @@index([scope])
+}
+
+enum NotificationType {
+  SYSTEM        // 系统通知
+  PERSONAL      // 个人通知
+  ANNOUNCEMENT  // 公告
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum NotificationScope {
+  ALL    // 全体用户
+  ROLE   // 指定角色
+  USER   // 指定用户
+}
+
+// ============================================
+// NotificationRecipient (通知接收人/阅读状态)
+
+// ============================================
+
+
+model NotificationRecipient {
+  id              String       @id @default(cuid())
+  notificationId  String
+  notification    Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  userId          String
+  // 注意: 不添加 User 关联以避免与其他模块的 User 关联冲突
+
+  isRead          Boolean      @default(false)
+  readAt          DateTime?
+  isDeleted       Boolean      @default(false)
+
+  createdAt       DateTime     @default(now())
+
+  @@unique([notificationId, userId])
+  @@index([userId])
+  @@index([isRead])
+  @@index([isDeleted])
+}
+
+// @product/project-module schema fragment
+
+
+enum ProjStatus {
+  PLANNING
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum ProjTaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ProjTaskStatus {
+  TODO
+  IN_PROGRESS
+  REVIEW
+  DONE
+}
+
+model Project {
+  id          String     @id @default(cuid())
+  name        String
+  code        String     @unique
+  description String?    @db.Text
+  status      ProjStatus @default(PLANNING)
+  ownerId     String
+  startDate   DateTime?  @db.Date
+  endDate     DateTime?  @db.Date
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  members    ProjectMember[]
+  tasks      ProjectTask[]
+  milestones ProjectMilestone[]
+  workLogs   WorkLog[]
+
+  @@index([status])
+  @@index([ownerId])
+}
+
+model ProjectMember {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  role      String  @default("MEMBER")
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model ProjectTask {
+  id          String           @id @default(cuid())
+  projectId   String
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?          @db.Text
+  priority    ProjTaskPriority @default(MEDIUM)
+  status      ProjTaskStatus   @default(TODO)
+  assigneeId  String?
+  dueDate     DateTime?        @db.Date
+  estimateHours Float?
+  sortOrder   Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  comments TaskComment[]
+
+  @@index([projectId])
+  @@index([assigneeId])
+  @@index([status])
+}
+
+model ProjectMilestone {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String
+  dueDate   DateTime @db.Date
+  isDone    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model TaskComment {
+  id        String      @id @default(cuid())
+  taskId    String
+  task      ProjectTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  content   String      @db.Text
+  createdAt DateTime    @default(now())
+
+  @@index([taskId])
+}
+
+model WorkLog {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  date      DateTime @db.Date
+  hours     Float
+  description String? @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([date])
+}
+
+// @product/report-module schema fragment
+
+
+enum ReportType {
+  ATTENDANCE
+  EXPENSE
+  PROJECT
+  ASSET
+  CUSTOM
+}
+
+model ReportTemplate {
+  id          String     @id @default(cuid())
+  name        String
+  type        ReportType @default(CUSTOM)
+  description String?
+  queryConfig String?    @db.Text
+  chartConfig String?    @db.Text
+  isEnabled   Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  snapshots ReportSnapshot[]
+
+  @@index([type])
+  @@index([isEnabled])
+}
+
+model ReportSnapshot {
+  id          String         @id @default(cuid())
+  templateId  String
+  template    ReportTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  data        String         @db.LongText
+  generatedBy String
+  createdAt   DateTime       @default(now())
+
+  @@index([templateId])
+}
+
+// ============================================
+// Calendar (日历容器)
+
+// ============================================
+
+
+model Calendar {
+  id          String       @id @default(cuid())
+  name        String
+  description String?      @db.Text
+  color       String       @default("#3b82f6")
+  type        CalendarType @default(PERSONAL)
+
+  ownerId     String
+  isDefault   Boolean      @default(false)
+  isPublic    Boolean      @default(false)
+  sortOrder   Int          @default(0)
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  events      CalendarEvent[]
+
+  @@index([ownerId])
+  @@index([type])
+  @@index([isPublic])
+}
+
+enum CalendarType {
+  PERSONAL   // 个人日历
+  SHARED     // 共享日历
+  TEAM       // 团队日历
+}
+
+// ============================================
+// CalendarEvent (日程事件)
+
+// ============================================
+
+
+model CalendarEvent {
+  id          String        @id @default(cuid())
+  calendarId  String
+  calendar    Calendar      @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?       @db.Text
+  location    String?
+
+  startTime   DateTime
+  endTime     DateTime
+  isAllDay    Boolean       @default(false)
+
+  // 重复规则 (JSON: { type, interval, daysOfWeek, monthDay, endDate, count })
+  recurrenceRule String?    @db.Text
+
+  color       String?
+  category    EventCategory @default(OTHER)
+  status      EventStatus   @default(CONFIRMED)
+  priority    EventPriority @default(NORMAL)
+
+  creatorId   String
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  attendees   EventAttendee[]
+  reminders   EventReminder[]
+
+  @@index([calendarId])
+  @@index([creatorId])
+  @@index([startTime])
+  @@index([endTime])
+  @@index([status])
+  @@index([category])
+}
+
+enum EventCategory {
+  WORK       // 工作
+  PERSONAL   // 个人
+  MEETING    // 会议
+  TRAVEL     // 出行
+  BIRTHDAY   // 生日
+  HOLIDAY    // 假日
+  OTHER      // 其他
+}
+
+enum EventStatus {
+  CONFIRMED  // 已确认
+  TENTATIVE  // 暂定
+  CANCELLED  // 已取消
+}
+
+enum EventPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+// ============================================
+// EventAttendee (事件参与者)
+
+// ============================================
+
+
+model EventAttendee {
+  id          String         @id @default(cuid())
+  eventId     String
+  event       CalendarEvent  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  userId      String
+  displayName String?
+
+  role        AttendeeRole   @default(REQUIRED)
+  rsvpStatus  RsvpStatus     @default(PENDING)
+  respondedAt DateTime?
+
+  createdAt   DateTime       @default(now())
+
+  @@unique([eventId, userId])
+  @@index([userId])
+  @@index([rsvpStatus])
+}
+
+enum AttendeeRole {
+  ORGANIZER  // 组织者
+  REQUIRED   // 必须参加
+  OPTIONAL   // 可选参加
+}
+
+enum RsvpStatus {
+  PENDING    // 待回复
+  ACCEPTED   // 已接受
+  DECLINED   // 已拒绝
+  TENTATIVE  // 暂定
+}
+
+// ============================================
+// EventReminder (事件提醒)
+
+// ============================================
+
+
+model EventReminder {
+  id            String        @id @default(cuid())
+  eventId       String
+  event         CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  type          ReminderType  @default(NOTIFICATION)
+  minutesBefore Int           @default(15)
+  isSent        Boolean       @default(false)
+
+  createdAt     DateTime      @default(now())
+
+  @@index([eventId])
+  @@index([isSent])
+}
+
+enum ReminderType {
+  NOTIFICATION  // 站内通知
+  EMAIL         // 邮件
+  PUSH          // 推送
+}
+
+// @product/seal-module schema fragment
+
+
+enum SealType {
+  OFFICIAL
+  CONTRACT
+  FINANCIAL
+  LEGAL
+  OTHER
+}
+
+enum SealAppStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  USED
+}
+
+model Seal {
+  id        String   @id @default(cuid())
+  name      String
+  type      SealType @default(OFFICIAL)
+  keeper    String?
+  isEnabled Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  applications SealApplication[]
+  usageLogs    SealUsageLog[]
+
+  @@index([type])
+}
+
+model SealApplication {
+  id         String        @id @default(cuid())
+  sealId     String
+  seal       Seal          @relation(fields: [sealId], references: [id])
+  userId     String
+  purpose    String        @db.Text
+  documentName String?
+  copies     Int           @default(1)
+  status     SealAppStatus @default(PENDING)
+  approvedBy String?
+  approvedAt DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([sealId])
+  @@index([userId])
+  @@index([status])
+}
+
+model SealUsageLog {
+  id            String   @id @default(cuid())
+  sealId        String
+  seal          Seal     @relation(fields: [sealId], references: [id])
+  applicationId String?
+  userId        String
+  documentName  String?
+  usedAt        DateTime @default(now())
+  remark        String?
+
+  @@index([sealId])
+  @@index([userId])
+}
+
+// @product/task-module schema fragment
+
+
+enum TaskPriorityLevel {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskState {
+  TODO
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+model TaskBoard {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  ownerId     String
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  lists TaskList[]
+
+  @@index([ownerId])
+}
+
+model TaskList {
+  id        String    @id @default(cuid())
+  boardId   String
+  board     TaskBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  name      String
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  tasks TaskItem[]
+
+  @@index([boardId])
+}
+
+model TaskItem {
+  id          String            @id @default(cuid())
+  listId      String
+  list        TaskList          @relation(fields: [listId], references: [id], onDelete: Cascade)
+  title       String
+  description String?           @db.Text
+  priority    TaskPriorityLevel @default(MEDIUM)
+  state       TaskState         @default(TODO)
+  assigneeId  String?
+  dueDate     DateTime?         @db.Date
+  tags        String?
+  sortOrder   Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([listId])
+  @@index([assigneeId])
+  @@index([state])
+}
+
 // @product/user-module schema fragment
 // 由 merge-schema 工具合并到 apps/api/prisma/schema.prisma
 
@@ -293,6 +1706,8 @@ model Organization {
   level       Int      @default(1)
   sortOrder   Int      @default(0)
   leader      String?
+  leaderId    String?
+  leaderUser  User?    @relation("OrgLeader", fields: [leaderId], references: [id], onDelete: SetNull)
   phone       String?
   description String?  @db.Text
   isEnabled   Boolean  @default(true)
@@ -301,6 +1716,7 @@ model Organization {
   users       User[]
 
   @@index([parentId])
+  @@index([leaderId])
   @@index([path(length: 255)])
   @@index([isEnabled])
 }
@@ -337,7 +1753,10 @@ model User {
   organizationId String?
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   position       String?
-  employeeNo     String?
+  employeeNo     String?      @unique
+  managerId      String?
+  manager        User?        @relation("UserManager", fields: [managerId], references: [id], onDelete: SetNull)
+  subordinates   User[]       @relation("UserManager")
   groupId        String?
   group          UserGroup?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
   role           UserRole     @default(USER)
@@ -351,10 +1770,52 @@ model User {
   auditLogs      AuditLog[]
   loginLogs      LoginLog[]
   sessions       UserSession[]
+  notifications  Notification[]
+  positions      UserPosition[]
+  ledOrganizations Organization[] @relation("OrgLeader")
 
   @@index([organizationId])
   @@index([groupId])
+  @@index([managerId])
   @@index([status])
+}
+
+model Position {
+  id          String         @id @default(cuid())
+  name        String
+  code        String         @unique
+  parentId    String?
+  parent      Position?      @relation("PositionTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Position[]     @relation("PositionTree")
+  path        String?        @db.Text
+  level       Int            @default(1)
+  grade       Int            @default(0)
+  description String?        @db.Text
+  isEnabled   Boolean        @default(true)
+  sortOrder   Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  users       UserPosition[]
+
+  @@index([parentId])
+  @@index([path(length: 255)])
+  @@index([isEnabled])
+}
+
+model UserPosition {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  positionId String
+  position   Position  @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  isPrimary  Boolean   @default(false)
+  startDate  DateTime?
+  endDate    DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([userId, positionId])
+  @@index([userId])
+  @@index([positionId])
 }
 
 enum Gender {
@@ -374,20 +1835,268 @@ enum UserStatus {
   BANNED
 }
 
-model AuditLog {
-  id        String   @id @default(cuid())
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  action    String
-  target    String
-  targetId  String?
-  details   String?  @db.Text
-  ip        String?
-  userAgent String?  @db.Text
-  createdAt DateTime @default(now())
+// @product/vehicle-module schema fragment
 
+
+enum VehicleStatus {
+  AVAILABLE
+  IN_USE
+  MAINTENANCE
+  RETIRED
+}
+
+enum VBookingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  IN_USE
+  COMPLETED
+}
+
+model Vehicle {
+  id          String        @id @default(cuid())
+  plateNumber String        @unique
+  brand       String?
+  modelName   String?
+  color       String?
+  status      VehicleStatus @default(AVAILABLE)
+  mileage     Float         @default(0)
+  isEnabled   Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  bookings     VehicleBooking[]
+  mileageLogs  VehicleMileageLog[]
+  maintenances VehicleMaintenance[]
+
+  @@index([status])
+}
+
+model VehicleBooking {
+  id        String         @id @default(cuid())
+  vehicleId String
+  vehicle   Vehicle        @relation(fields: [vehicleId], references: [id])
+  userId    String
+  purpose   String         @db.Text
+  startTime DateTime
+  endTime   DateTime
+  status    VBookingStatus @default(PENDING)
+  approvedBy String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([vehicleId])
   @@index([userId])
-  @@index([action])
-  @@index([target])
-  @@index([createdAt])
+  @@index([status])
+}
+
+model VehicleMileageLog {
+  id           String   @id @default(cuid())
+  vehicleId    String
+  vehicle      Vehicle  @relation(fields: [vehicleId], references: [id])
+  userId       String
+  date         DateTime @db.Date
+  startMileage Float
+  endMileage   Float
+  route        String?
+  createdAt    DateTime @default(now())
+
+  @@index([vehicleId])
+}
+
+model VehicleMaintenance {
+  id          String    @id @default(cuid())
+  vehicleId   String
+  vehicle     Vehicle   @relation(fields: [vehicleId], references: [id])
+  type        String
+  description String?   @db.Text
+  cost        Float?
+  date        DateTime  @db.Date
+  nextDate    DateTime? @db.Date
+  createdAt   DateTime  @default(now())
+
+  @@index([vehicleId])
+}
+
+// @product/workflow-module schema fragment
+// 由 merge-schema 工具合并到 apps/api/prisma/schema.prisma
+
+// ═══════════════════════════════════════════
+// 枚举
+
+// ═══════════════════════════════════════════
+
+
+enum WfNodeType {
+  START
+  END
+  APPROVAL
+  CC
+  CONDITION
+  COUNTERSIGN
+}
+
+enum WfInstanceStatus {
+  RUNNING
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+enum WfTaskStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  TRANSFERRED
+}
+
+enum WfAction {
+  APPROVE
+  REJECT
+  TRANSFER
+  COMMENT
+}
+
+// ═══════════════════════════════════════════
+// 流程定义
+
+// ═══════════════════════════════════════════
+
+
+model WorkflowDefinition {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  name        String
+  description String?   @db.Text
+  category    String?
+  icon        String?
+  version     Int       @default(1)
+  isEnabled   Boolean   @default(true)
+  createdBy   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  nodes     WorkflowNode[]
+  edges     WorkflowEdge[]
+  instances WorkflowInstance[]
+
+  @@index([isEnabled])
+  @@index([category])
+}
+
+// ═══════════════════════════════════════════
+// 流程节点
+
+// ═══════════════════════════════════════════
+
+
+model WorkflowNode {
+  id           String     @id @default(cuid())
+  definitionId String
+  definition   WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Cascade)
+  nodeKey      String
+  name         String
+  type         WfNodeType
+  assigneeType String?
+  assigneeId   String?
+  config       String?    @db.Text
+  posX         Float      @default(0)
+  posY         Float      @default(0)
+  sortOrder    Int        @default(0)
+  createdAt    DateTime   @default(now())
+
+  @@unique([definitionId, nodeKey])
+  @@index([definitionId])
+}
+
+// ═══════════════════════════════════════════
+// 流程连线
+
+// ═══════════════════════════════════════════
+
+
+model WorkflowEdge {
+  id             String     @id @default(cuid())
+  definitionId   String
+  definition     WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Cascade)
+  sourceNodeKey  String
+  targetNodeKey  String
+  conditionExpr  String?    @db.Text
+  label          String?
+  sortOrder      Int        @default(0)
+  createdAt      DateTime   @default(now())
+
+  @@index([definitionId])
+}
+
+// ═══════════════════════════════════════════
+// 流程实例
+
+// ═══════════════════════════════════════════
+
+
+model WorkflowInstance {
+  id             String           @id @default(cuid())
+  definitionId   String
+  definition     WorkflowDefinition @relation(fields: [definitionId], references: [id])
+  businessKey    String?
+  initiatorId    String
+  currentNodeKey String?
+  status         WfInstanceStatus @default(RUNNING)
+  variables      String?          @db.Text
+  completedAt    DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  tasks WorkflowTask[]
+  ccRecords WorkflowCc[]
+
+  @@index([definitionId])
+  @@index([initiatorId])
+  @@index([status])
+  @@index([businessKey])
+}
+
+// ═══════════════════════════════════════════
+// 审批任务
+
+// ═══════════════════════════════════════════
+
+
+model WorkflowTask {
+  id           String       @id @default(cuid())
+  instanceId   String
+  instance     WorkflowInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  nodeKey      String
+  nodeName     String
+  assigneeId   String
+  status       WfTaskStatus @default(PENDING)
+  action       WfAction?
+  comment      String?      @db.Text
+  handledAt    DateTime?
+  createdAt    DateTime     @default(now())
+
+  @@index([instanceId])
+  @@index([assigneeId])
+  @@index([status])
+  @@index([assigneeId, status])
+}
+
+// ═══════════════════════════════════════════
+// 抄送记录
+
+// ═══════════════════════════════════════════
+
+
+model WorkflowCc {
+  id         String   @id @default(cuid())
+  instanceId String
+  instance   WorkflowInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  nodeKey    String
+  userId     String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([instanceId])
+  @@index([userId])
 }

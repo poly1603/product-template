@@ -1,0 +1,67 @@
+// @product/contract-module schema fragment
+
+enum ContractStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  EXPIRED
+  TERMINATED
+}
+
+enum ContractType {
+  SALES
+  PURCHASE
+  SERVICE
+  EMPLOYMENT
+  OTHER
+}
+
+model ContractTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  content   String   @db.LongText
+  isEnabled Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isEnabled])
+}
+
+model Contract {
+  id         String         @id @default(cuid())
+  code       String         @unique
+  title      String
+  type       ContractType   @default(OTHER)
+  partyA     String
+  partyB     String
+  amount     Float          @default(0)
+  status     ContractStatus @default(DRAFT)
+  signDate   DateTime?      @db.Date
+  startDate  DateTime?      @db.Date
+  endDate    DateTime?      @db.Date
+  content    String?        @db.LongText
+  attachment String?
+  ownerId    String
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  reminders ContractReminder[]
+
+  @@index([status])
+  @@index([ownerId])
+  @@index([endDate])
+}
+
+model ContractReminder {
+  id         String   @id @default(cuid())
+  contractId String
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  type       String
+  remindDate DateTime @db.Date
+  message    String?
+  isSent     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([contractId])
+  @@index([remindDate])
+}

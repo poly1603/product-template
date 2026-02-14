@@ -38,12 +38,24 @@ importers:
 
   apps/admin:
     dependencies:
+      '@product/addressbook-module':
+        specifier: workspace:*
+        version: link:../../packages/addressbook-module
       '@product/admin-common':
         specifier: workspace:*
         version: link:../../packages/admin-common
       '@product/app-module':
         specifier: workspace:*
         version: link:../../packages/app-module
+      '@product/asset-module':
+        specifier: workspace:*
+        version: link:../../packages/asset-module
+      '@product/attendance-module':
+        specifier: workspace:*
+        version: link:../../packages/attendance-module
+      '@product/audit-module':
+        specifier: workspace:*
+        version: link:../../packages/audit-module
       '@product/auth-module':
         specifier: workspace:*
         version: link:../../packages/auth-module
@@ -56,12 +68,69 @@ importers:
       '@product/config-module':
         specifier: workspace:*
         version: link:../../packages/config-module
+      '@product/contract-module':
+        specifier: workspace:*
+        version: link:../../packages/contract-module
       '@product/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@product/document-module':
+        specifier: workspace:*
+        version: link:../../packages/document-module
+      '@product/expense-module':
+        specifier: workspace:*
+        version: link:../../packages/expense-module
+      '@product/hr-module':
+        specifier: workspace:*
+        version: link:../../packages/hr-module
+      '@product/knowledge-module':
+        specifier: workspace:*
+        version: link:../../packages/knowledge-module
+      '@product/mail-module':
+        specifier: workspace:*
+        version: link:../../packages/mail-module
+      '@product/meeting-module':
+        specifier: workspace:*
+        version: link:../../packages/meeting-module
+      '@product/notification-module':
+        specifier: workspace:*
+        version: link:../../packages/notification-module
+      '@product/performance-module':
+        specifier: workspace:*
+        version: link:../../packages/performance-module
+      '@product/procurement-module':
+        specifier: workspace:*
+        version: link:../../packages/procurement-module
+      '@product/project-module':
+        specifier: workspace:*
+        version: link:../../packages/project-module
+      '@product/report-module':
+        specifier: workspace:*
+        version: link:../../packages/report-module
+      '@product/schedule-module':
+        specifier: workspace:*
+        version: link:../../packages/schedule-module
+      '@product/seal-module':
+        specifier: workspace:*
+        version: link:../../packages/seal-module
+      '@product/task-module':
+        specifier: workspace:*
+        version: link:../../packages/task-module
+      '@product/training-module':
+        specifier: workspace:*
+        version: link:../../packages/training-module
       '@product/user-module':
         specifier: workspace:*
         version: link:../../packages/user-module
+      '@product/vehicle-module':
+        specifier: workspace:*
+        version: link:../../packages/vehicle-module
+      '@product/visitor-module':
+        specifier: workspace:*
+        version: link:../../packages/visitor-module
+      '@product/workflow-module':
+        specifier: workspace:*
+        version: link:../../packages/workflow-module
       lucide-vue-next:
         specifier: ^0.525.0
         version: 0.525.0(vue@3.5.27(typescript@5.9.3))
@@ -120,9 +189,21 @@ importers:
       '@prisma/client':
         specifier: ^6.16.1
         version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/addressbook-module':
+        specifier: workspace:*
+        version: link:../../packages/addressbook-module
       '@product/app-module':
         specifier: workspace:*
         version: link:../../packages/app-module
+      '@product/asset-module':
+        specifier: workspace:*
+        version: link:../../packages/asset-module
+      '@product/attendance-module':
+        specifier: workspace:*
+        version: link:../../packages/attendance-module
+      '@product/audit-module':
+        specifier: workspace:*
+        version: link:../../packages/audit-module
       '@product/auth-module':
         specifier: workspace:*
         version: link:../../packages/auth-module
@@ -135,18 +216,75 @@ importers:
       '@product/config-module':
         specifier: workspace:*
         version: link:../../packages/config-module
+      '@product/contract-module':
+        specifier: workspace:*
+        version: link:../../packages/contract-module
       '@product/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@product/document-module':
+        specifier: workspace:*
+        version: link:../../packages/document-module
+      '@product/expense-module':
+        specifier: workspace:*
+        version: link:../../packages/expense-module
+      '@product/hr-module':
+        specifier: workspace:*
+        version: link:../../packages/hr-module
+      '@product/knowledge-module':
+        specifier: workspace:*
+        version: link:../../packages/knowledge-module
+      '@product/mail-module':
+        specifier: workspace:*
+        version: link:../../packages/mail-module
+      '@product/meeting-module':
+        specifier: workspace:*
+        version: link:../../packages/meeting-module
+      '@product/notification-module':
+        specifier: workspace:*
+        version: link:../../packages/notification-module
+      '@product/performance-module':
+        specifier: workspace:*
+        version: link:../../packages/performance-module
+      '@product/procurement-module':
+        specifier: workspace:*
+        version: link:../../packages/procurement-module
+      '@product/project-module':
+        specifier: workspace:*
+        version: link:../../packages/project-module
+      '@product/report-module':
+        specifier: workspace:*
+        version: link:../../packages/report-module
+      '@product/schedule-module':
+        specifier: workspace:*
+        version: link:../../packages/schedule-module
+      '@product/seal-module':
+        specifier: workspace:*
+        version: link:../../packages/seal-module
       '@product/server-common':
         specifier: workspace:*
         version: link:../../packages/server-common
+      '@product/task-module':
+        specifier: workspace:*
+        version: link:../../packages/task-module
+      '@product/training-module':
+        specifier: workspace:*
+        version: link:../../packages/training-module
       '@product/upload-module':
         specifier: workspace:*
         version: link:../../packages/upload-module
       '@product/user-module':
         specifier: workspace:*
         version: link:../../packages/user-module
+      '@product/vehicle-module':
+        specifier: workspace:*
+        version: link:../../packages/vehicle-module
+      '@product/visitor-module':
+        specifier: workspace:*
+        version: link:../../packages/visitor-module
+      '@product/workflow-module':
+        specifier: workspace:*
+        version: link:../../packages/workflow-module
       bcryptjs:
         specifier: ^3.0.2
         version: 3.0.3
@@ -234,6 +372,49 @@ importers:
         specifier: ^2.1.6
         version: 2.2.12(typescript@5.9.3)
 
+  packages/addressbook-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
   packages/admin-common:
     dependencies:
       '@product/core':
@@ -272,6 +453,135 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/app-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/asset-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/attendance-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/audit-module:
     dependencies:
       '@product/admin-common':
         specifier: workspace:*
@@ -510,6 +820,49 @@ importers:
         specifier: ^5.9.2
         version: 5.9.3
 
+  packages/contract-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
   packages/core:
     devDependencies:
       '@nestjs/common':
@@ -531,11 +884,579 @@ importers:
         specifier: ^5.9.2
         version: 5.9.3
 
+  packages/document-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/expense-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/hr-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/knowledge-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/mail-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/meeting-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/notification-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/express':
+        specifier: ^5.0.6
+        version: 5.0.6
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/performance-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/procurement-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/project-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/report-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/schedule-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/seal-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
   packages/server-common:
     dependencies:
       '@product/core':
         specifier: workspace:*
         version: link:../core
+      winston:
+        specifier: ^3.19.0
+        version: 3.19.0
+      winston-daily-rotate-file:
+        specifier: ^5.0.0
+        version: 5.0.0(winston@3.19.0)
     devDependencies:
       '@nestjs/common':
         specifier: ^11.0.0
@@ -558,6 +1479,92 @@ importers:
       ioredis:
         specifier: ^5.7.0
         version: 5.9.2
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/task-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/training-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -598,6 +1605,9 @@ importers:
       '@types/node':
         specifier: ^24.3.1
         version: 24.10.10
+      multer:
+        specifier: ^2.0.2
+        version: 2.0.2
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -644,6 +1654,135 @@ importers:
       '@types/bcryptjs':
         specifier: ^2.4.0
         version: 2.4.6
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/vehicle-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/visitor-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
+      '@types/node':
+        specifier: ^24.3.1
+        version: 24.10.10
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+
+  packages/workflow-module:
+    dependencies:
+      '@product/admin-common':
+        specifier: workspace:*
+        version: link:../admin-common
+      '@product/core':
+        specifier: workspace:*
+        version: link:../core
+      lucide-vue-next:
+        specifier: '>=0.300.0'
+        version: 0.525.0(vue@3.5.27(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.27(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.5.0
+        version: 4.6.4(vue@3.5.27(typescript@5.9.3))
+    devDependencies:
+      '@nestjs/common':
+        specifier: ^11.0.0
+        version: 11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^11.0.0
+        version: 11.1.13(@nestjs/common@11.1.13(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@prisma/client':
+        specifier: ^6.16.1
+        version: 6.19.2(prisma@6.19.2(typescript@5.9.3))(typescript@5.9.3)
+      '@product/server-common':
+        specifier: workspace:*
+        version: link:../server-common
       '@types/node':
         specifier: ^24.3.1
         version: 24.10.10
@@ -4485,6 +5624,9 @@ packages:
     resolution: {integrity: sha512-d+l3qxjSesT4V7v2fh+QnmFnUWv9lSpjarhShNTgBOfA0ttejbQUAlHLitbjkoRiDulW0OPoQPYIGhIC8ohejg==}
     engines: {node: '>=18'}
 
+  file-stream-rotator@0.6.1:
+    resolution: {integrity: sha512-u+dBid4PvZw17PmDeRcNOtCP9CCK/9lRN2w+r1xIS7yOL9JFrIBKTvrYsxT4P0pGtThYTn++QS5ChHaUov3+zQ==}
+
   file-type@18.7.0:
     resolution: {integrity: sha512-ihHtXRzXEziMrQ56VSgU7wkxh55iNchFkosu7Y9/S+tXHdKyrGjVK0ujbqNnsxzea+78MaLhN6PGmfYSAv1ACw==}
     engines: {node: '>=14.16'}
@@ -5556,6 +6698,9 @@ packages:
   module-details-from-path@1.0.4:
     resolution: {integrity: sha512-EGWKgxALGMgzvxYF1UyGTy0HXX/2vHLkw6+NvDKW2jypWbHpjQuj4UMcqQWXHERJhVGKikolT06G3bcKe4fi7w==}
 
+  moment@2.30.1:
+    resolution: {integrity: sha512-uEmtNhbDOrWPFS+hdjFCBfy9f2YoyzRpwcl+DqpC6taX21FzsTLQVbMV/W7PzNSX6x/bhC1zA3c2UQ5NzH6how==}
+
   move-file@3.1.0:
     resolution: {integrity: sha512-4aE3U7CCBWgrQlQDMq8da4woBWDGHioJFiOZ8Ie6Yq2uwYQ9V2kGhTz4x3u6Wc+OU17nw0yc3rJ/lQ4jIiPe3A==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
@@ -5765,6 +6910,10 @@ packages:
   object-assign@4.1.1:
     resolution: {integrity: sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg==}
     engines: {node: '>=0.10.0'}
+
+  object-hash@3.0.0:
+    resolution: {integrity: sha512-RSn9F68PjH9HqtltsSnqYC1XXoWe9Bju5+213R98cNGttag9q9yAOTzdbsqvIa7aNm5WffBZFpWYr2aWrklWAw==}
+    engines: {node: '>= 6'}
 
   object-inspect@1.13.4:
     resolution: {integrity: sha512-W67iLl4J2EXEGTbfeHCffrjDfitvLANg0UlX3wFUUSTx92KXRFegMHUVgSqE+wvhAbi4WqjGg9czysTV2Epbew==}
@@ -7374,6 +8523,12 @@ packages:
   windows-release@6.1.0:
     resolution: {integrity: sha512-1lOb3qdzw6OFmOzoY0nauhLG72TpWtb5qgYPiSh/62rjc1XidBSDio2qw0pwHh17VINF217ebIkZJdFLZFn9SA==}
     engines: {node: '>=18'}
+
+  winston-daily-rotate-file@5.0.0:
+    resolution: {integrity: sha512-JDjiXXkM5qvwY06733vf09I2wnMXpZEhxEVOSPenZMii+g7pcDcTBt2MRugnoi8BwVSuCT2jfRXBUy+n1Zz/Yw==}
+    engines: {node: '>=8'}
+    peerDependencies:
+      winston: ^3
 
   winston-transport@4.9.0:
     resolution: {integrity: sha512-8drMJ4rkgaPo1Me4zD/3WLfI/zPdA9o2IipKODunnGDcuqbHwjsbB79ylv04LCGGzU0xQ6vTznOMpQGaLhhm6A==}
@@ -11682,6 +12837,10 @@ snapshots:
     dependencies:
       is-unicode-supported: 2.1.0
 
+  file-stream-rotator@0.6.1:
+    dependencies:
+      moment: 2.30.1
+
   file-type@18.7.0:
     dependencies:
       readable-web-to-node-stream: 3.0.4
@@ -12795,6 +13954,8 @@ snapshots:
 
   module-details-from-path@1.0.4: {}
 
+  moment@2.30.1: {}
+
   move-file@3.1.0:
     dependencies:
       path-exists: 5.0.0
@@ -13096,6 +14257,8 @@ snapshots:
       tinyexec: 1.0.2
 
   object-assign@4.1.1: {}
+
+  object-hash@3.0.0: {}
 
   object-inspect@1.13.4: {}
 
@@ -14829,6 +15992,14 @@ snapshots:
   windows-release@6.1.0:
     dependencies:
       execa: 8.0.1
+
+  winston-daily-rotate-file@5.0.0(winston@3.19.0):
+    dependencies:
+      file-stream-rotator: 0.6.1
+      object-hash: 3.0.0
+      triple-beam: 1.4.1
+      winston: 3.19.0
+      winston-transport: 4.9.0
 
   winston-transport@4.9.0:
     dependencies:

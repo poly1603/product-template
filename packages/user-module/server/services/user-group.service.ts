@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@product/server-common';
+import { BusinessException } from '@product/core';
 
 @Injectable()
 export class UserGroupService {
@@ -34,7 +35,7 @@ export class UserGroupService {
     const group = await this.prisma.userGroup.findUnique({
       where: { id }, include: { _count: { select: { users: true } } },
     });
-    if (!group) throw new NotFoundException('分组不存在');
+    if (!group) throw BusinessException.notFound('分组不存在');
     return group;
   }
 
@@ -44,9 +45,9 @@ export class UserGroupService {
   }
 
   async create(data: { name: string; code: string; description?: string; permissions?: string; sortOrder?: number; isDefault?: boolean; isEnabled?: boolean }) {
-    if (!this.prisma.isConnected) throw new BadRequestException('数据库未连接');
+    if (!this.prisma.isConnected) throw BusinessException.badRequest('数据库未连接');
     const existing = await this.prisma.userGroup.findUnique({ where: { code: data.code } });
-    if (existing) throw new BadRequestException('分组编码已存在');
+    if (existing) throw BusinessException.conflict('分组编码已存在');
     if (data.isDefault) {
       await this.prisma.userGroup.updateMany({ where: { isDefault: true }, data: { isDefault: false } });
     }
@@ -54,13 +55,13 @@ export class UserGroupService {
   }
 
   async update(id: string, data: { name?: string; code?: string; description?: string; permissions?: string; sortOrder?: number; isEnabled?: boolean; isDefault?: boolean }) {
-    if (!this.prisma.isConnected) throw new BadRequestException('数据库未连接');
+    if (!this.prisma.isConnected) throw BusinessException.badRequest('数据库未连接');
     const group = await this.prisma.userGroup.findUnique({ where: { id } });
-    if (!group) throw new NotFoundException('分组不存在');
-    if (group.isSystem && data.code && data.code !== group.code) throw new BadRequestException('系统分组不能修改编码');
+    if (!group) throw BusinessException.notFound('分组不存在');
+    if (group.isSystem && data.code && data.code !== group.code) throw BusinessException.badRequest('系统分组不能修改编码');
     if (data.code && data.code !== group.code) {
       const existing = await this.prisma.userGroup.findUnique({ where: { code: data.code } });
-      if (existing) throw new BadRequestException('分组编码已存在');
+      if (existing) throw BusinessException.conflict('分组编码已存在');
     }
     if (data.isDefault) {
       await this.prisma.userGroup.updateMany({ where: { isDefault: true, id: { not: id } }, data: { isDefault: false } });
@@ -69,11 +70,11 @@ export class UserGroupService {
   }
 
   async delete(id: string) {
-    if (!this.prisma.isConnected) throw new BadRequestException('数据库未连接');
+    if (!this.prisma.isConnected) throw BusinessException.badRequest('数据库未连接');
     const group = await this.prisma.userGroup.findUnique({ where: { id }, include: { _count: { select: { users: true } } } });
-    if (!group) throw new NotFoundException('分组不存在');
-    if (group.isSystem) throw new BadRequestException('系统分组不能删除');
-    if (group._count.users > 0) throw new BadRequestException('该分组下存在用户，无法删除');
+    if (!group) throw BusinessException.notFound('分组不存在');
+    if (group.isSystem) throw BusinessException.badRequest('系统分组不能删除');
+    if (group._count.users > 0) throw BusinessException.badRequest('该分组下存在用户，无法删除');
     await this.prisma.userGroup.delete({ where: { id } });
     return { success: true };
   }

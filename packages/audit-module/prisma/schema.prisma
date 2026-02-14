@@ -1,0 +1,54 @@
+// ============================================
+// AuditLog (审计日志)
+// ============================================
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  target    String
+  targetId  String?
+  details   String?  @db.Text
+  ip        String?
+  userAgent String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([target])
+  @@index([createdAt])
+}
+
+// ============================================
+// SystemLog (系统运行日志)
+// ============================================
+
+model SystemLog {
+  id         String   @id @default(cuid())
+  level      String   // ERROR, WARN, INFO, DEBUG
+  category   String   // HTTP, Exception, Bootstrap, etc.
+  message    String   @db.Text
+
+  // 请求上下文
+  method     String?
+  url        String?  @db.VarChar(2048)
+  statusCode Int?
+  duration   Int?     // ms
+  ip         String?
+  userId     String?
+  requestId  String?
+  userAgent  String?  @db.Text
+
+  // 错误上下文
+  stack      String?  @db.Text
+  errorCode  Int?
+
+  createdAt  DateTime @default(now())
+
+  @@index([level])
+  @@index([category])
+  @@index([statusCode])
+  @@index([requestId])
+  @@index([createdAt])
+}

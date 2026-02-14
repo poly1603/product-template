@@ -1,0 +1,84 @@
+// @product/performance-module schema fragment
+
+enum CycleStatus {
+  DRAFT
+  ACTIVE
+  SCORING
+  COMPLETED
+}
+
+enum ReviewStatus {
+  PENDING
+  SELF_REVIEWED
+  MANAGER_REVIEWED
+  COMPLETED
+}
+
+model PerformanceCycle {
+  id          String      @id @default(cuid())
+  name        String
+  startDate   DateTime
+  endDate     DateTime
+  status      CycleStatus @default(DRAFT)
+  description String?     @db.Text
+  createdBy   String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  reviews PerformanceReview[]
+
+  @@index([status])
+}
+
+model KpiTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  category    String?
+  description String?  @db.Text
+  weight      Int      @default(100)
+  maxScore    Int      @default(100)
+  criteria    String?  @db.Text
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  scores ReviewScore[]
+
+  @@index([isActive])
+}
+
+model PerformanceReview {
+  id           String           @id @default(cuid())
+  cycleId      String
+  cycle        PerformanceCycle @relation(fields: [cycleId], references: [id])
+  userId       String
+  userName     String?
+  department   String?
+  status       ReviewStatus     @default(PENDING)
+  selfComment  String?          @db.Text
+  mgrComment   String?          @db.Text
+  totalScore   Decimal?         @db.Decimal(5, 2)
+  rank         String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  scores ReviewScore[]
+
+  @@unique([cycleId, userId])
+  @@index([userId])
+  @@index([status])
+}
+
+model ReviewScore {
+  id          String            @id @default(cuid())
+  reviewId    String
+  review      PerformanceReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  kpiId       String
+  kpi         KpiTemplate       @relation(fields: [kpiId], references: [id])
+  selfScore   Int?
+  mgrScore    Int?
+  comment     String?
+  createdAt   DateTime          @default(now())
+
+  @@unique([reviewId, kpiId])
+}

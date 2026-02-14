@@ -1,0 +1,289 @@
+// @product/hr-module schema fragment
+// 由 merge-schema 工具合并到 apps/api/prisma/schema.prisma
+
+// ═══════════════════════════════════════════
+// 枚举
+// ═══════════════════════════════════════════
+
+enum LeaveUnit {
+  DAY
+  HOUR
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum RequestType {
+  LEAVE
+  OVERTIME
+  COMP_LEAVE
+  BUSINESS_TRIP
+  GOING_OUT
+  CONFIRMATION
+  RESIGNATION
+}
+
+enum ApprovalAction {
+  APPROVE
+  REJECT
+}
+
+enum OvertimeCompType {
+  SALARY
+  COMP_LEAVE
+}
+
+// ═══════════════════════════════════════════
+// 假期类型配置
+// ═══════════════════════════════════════════
+
+model LeaveType {
+  id                String    @id @default(cuid())
+  name              String
+  code              String    @unique
+  description       String?   @db.Text
+  unit              LeaveUnit @default(DAY)
+  hoursPerDay       Float     @default(8)
+  defaultHours      Float     @default(0)
+  maxHours          Float     @default(0)
+  isPaid            Boolean   @default(true)
+  needBalance       Boolean   @default(true)
+  affectsAttendance Boolean   @default(true)
+  isEnabled         Boolean   @default(true)
+  sortOrder         Int       @default(0)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  balances LeaveBalance[]
+  requests LeaveRequest[]
+
+  @@index([isEnabled])
+}
+
+// ═══════════════════════════════════════════
+// 假期余额（统一以小时存储）
+// ═══════════════════════════════════════════
+
+model LeaveBalance {
+  id          String    @id @default(cuid())
+  userId      String
+  typeId      String
+  type        LeaveType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+  year        Int
+  totalHours  Float     @default(0)
+  usedHours   Float     @default(0)
+  frozenHours Float     @default(0)
+  memo        String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, typeId, year])
+  @@index([userId, year])
+}
+
+// ═══════════════════════════════════════════
+// 加班余额（可调休小时数）
+// ═══════════════════════════════════════════
+
+model OvertimeBalance {
+  id          String   @id @default(cuid())
+  userId      String
+  year        Int
+  totalHours  Float    @default(0)
+  usedHours   Float    @default(0)
+  frozenHours Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, year])
+}
+
+// ═══════════════════════════════════════════
+// 请假申请
+// ═══════════════════════════════════════════
+
+model LeaveRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  typeId            String
+  type              LeaveType     @relation(fields: [typeId], references: [id])
+  startTime         DateTime
+  endTime           DateTime
+  duration          Float
+  reason            String        @db.Text
+  attachments       String?       @db.Text
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([typeId])
+  @@index([status])
+  @@index([currentApproverId])
+  @@index([startTime, endTime])
+  @@index([userId, status, startTime])
+}
+
+// ═══════════════════════════════════════════
+// 加班申请
+// ═══════════════════════════════════════════
+
+model OvertimeRequest {
+  id                String           @id @default(cuid())
+  userId            String
+  startTime         DateTime
+  endTime           DateTime
+  duration          Float
+  reason            String           @db.Text
+  compType          OvertimeCompType @default(COMP_LEAVE)
+  status            RequestStatus    @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+  @@index([startTime, endTime])
+}
+
+// ═══════════════════════════════════════════
+// 调休申请
+// ═══════════════════════════════════════════
+
+model CompLeaveRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  startTime         DateTime
+  endTime           DateTime
+  duration          Float
+  reason            String        @db.Text
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+}
+
+// ═══════════════════════════════════════════
+// 出差申请
+// ═══════════════════════════════════════════
+
+model BusinessTripRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  destination       String
+  startTime         DateTime
+  endTime           DateTime
+  duration          Float
+  purpose           String        @db.Text
+  transportation    String?
+  estimatedCost     Float?
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+  @@index([startTime, endTime])
+}
+
+// ═══════════════════════════════════════════
+// 外出申请
+// ═══════════════════════════════════════════
+
+model GoingOutRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  destination       String
+  startTime         DateTime
+  endTime           DateTime
+  duration          Float
+  purpose           String        @db.Text
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+}
+
+// ═══════════════════════════════════════════
+// 转正申请
+// ═══════════════════════════════════════════
+
+model ConfirmationRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  hireDate          DateTime
+  expectedDate      DateTime
+  probationMonths   Int           @default(3)
+  selfEvaluation    String        @db.Text
+  achievements      String?       @db.Text
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+}
+
+// ═══════════════════════════════════════════
+// 离职申请
+// ═══════════════════════════════════════════
+
+model ResignationRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  applyDate         DateTime
+  expectedLastDay   DateTime
+  reason            String        @db.Text
+  handoverPlan      String?       @db.Text
+  status            RequestStatus @default(PENDING)
+  currentApproverId String?
+  approvedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentApproverId])
+}
+
+// ═══════════════════════════════════════════
+// 统一审批记录（多态关联所有申请类型）
+// ═══════════════════════════════════════════
+
+model HrApproval {
+  id          String         @id @default(cuid())
+  requestType RequestType
+  requestId   String
+  approverId  String
+  action      ApprovalAction
+  comment     String?        @db.Text
+  level       Int
+  createdAt   DateTime       @default(now())
+
+  @@index([requestType, requestId])
+  @@index([approverId])
+}

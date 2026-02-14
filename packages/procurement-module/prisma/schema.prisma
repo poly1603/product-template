@@ -1,0 +1,109 @@
+// @product/procurement-module schema fragment
+
+enum PurchaseRequestStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CLOSED
+  CANCELLED
+}
+
+model Supplier {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  contactName String?
+  phone       String?
+  email       String?
+  address     String?
+  bankAccount String?
+  rating      Int      @default(0)
+  status      String   @default("ACTIVE")
+  remark      String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  purchaseOrders PurchaseOrder[]
+
+  @@index([status])
+}
+
+model PurchaseRequest {
+  id          String                @id @default(cuid())
+  code        String                @unique
+  title       String
+  requesterId String
+  department  String?
+  reason      String?               @db.Text
+  totalAmount Decimal?              @db.Decimal(12, 2)
+  status      PurchaseRequestStatus @default(DRAFT)
+  approverId  String?
+  approvedAt  DateTime?
+  remark      String?               @db.Text
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  @@index([requesterId])
+  @@index([status])
+}
+
+model PurchaseOrder {
+  id            String              @id @default(cuid())
+  code          String              @unique
+  supplierId    String
+  supplier      Supplier            @relation(fields: [supplierId], references: [id])
+  requestId     String?
+  totalAmount   Decimal             @db.Decimal(12, 2)
+  status        PurchaseOrderStatus @default(DRAFT)
+  orderedAt     DateTime?
+  deliveryDate  DateTime?
+  contactPerson String?
+  remark        String?             @db.Text
+  createdBy     String
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  items    PurchaseOrderItem[]
+  receipts GoodsReceipt[]
+
+  @@index([supplierId])
+  @@index([status])
+}
+
+model PurchaseOrderItem {
+  id          String        @id @default(cuid())
+  orderId     String
+  order       PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productName String
+  spec        String?
+  unit        String?
+  quantity    Int           @default(1)
+  unitPrice   Decimal       @db.Decimal(12, 2)
+  amount      Decimal       @db.Decimal(12, 2)
+  remark      String?
+
+  @@index([orderId])
+}
+
+model GoodsReceipt {
+  id          String        @id @default(cuid())
+  orderId     String
+  order       PurchaseOrder @relation(fields: [orderId], references: [id])
+  receiverId  String
+  receivedAt  DateTime      @default(now())
+  quantity    Int
+  qualityOk   Boolean       @default(true)
+  remark      String?       @db.Text
+  createdAt   DateTime      @default(now())
+
+  @@index([orderId])
+}

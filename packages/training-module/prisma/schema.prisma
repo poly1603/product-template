@@ -1,0 +1,86 @@
+// @product/training-module schema fragment
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum EnrollmentStatus {
+  ENROLLED
+  COMPLETED
+  CANCELLED
+}
+
+model TrainingCourse {
+  id          String       @id @default(cuid())
+  title       String
+  code        String       @unique
+  category    String?
+  instructor  String?
+  description String?      @db.Text
+  duration    Int?
+  maxStudents Int?
+  coverImage  String?
+  status      CourseStatus @default(DRAFT)
+  createdBy   String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  plans       TrainingPlan[]
+
+  @@index([status])
+}
+
+model TrainingPlan {
+  id          String         @id @default(cuid())
+  title       String
+  courseId    String
+  course      TrainingCourse @relation(fields: [courseId], references: [id])
+  startDate   DateTime
+  endDate     DateTime
+  location    String?
+  budget      Decimal?       @db.Decimal(10, 2)
+  remark      String?        @db.Text
+  status      String         @default("PLANNED")
+  createdBy   String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  enrollments TrainingEnrollment[]
+
+  @@index([courseId])
+  @@index([startDate])
+}
+
+model TrainingEnrollment {
+  id          String           @id @default(cuid())
+  planId      String
+  plan        TrainingPlan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  userId      String
+  userName    String?
+  department  String?
+  status      EnrollmentStatus @default(ENROLLED)
+  score       Int?
+  feedback    String?          @db.Text
+  enrolledAt  DateTime         @default(now())
+  completedAt DateTime?
+
+  @@unique([planId, userId])
+  @@index([userId])
+}
+
+model Certificate {
+  id          String   @id @default(cuid())
+  userId      String
+  userName    String?
+  courseName  String
+  issueDate   DateTime @default(now())
+  expiryDate  DateTime?
+  certNumber  String   @unique
+  fileUrl     String?
+  remark      String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}

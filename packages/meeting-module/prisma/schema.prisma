@@ -1,0 +1,75 @@
+// @product/meeting-module schema fragment
+
+enum MeetingBookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum MeetingRoomStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+model MeetingRoom {
+  id          String            @id @default(cuid())
+  name        String
+  location    String?
+  capacity    Int               @default(10)
+  equipment   String?           @db.Text
+  status      MeetingRoomStatus @default(AVAILABLE)
+  isEnabled   Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  bookings MeetingBooking[]
+
+  @@index([isEnabled])
+}
+
+model MeetingBooking {
+  id          String               @id @default(cuid())
+  roomId      String
+  room        MeetingRoom          @relation(fields: [roomId], references: [id])
+  organizerId String
+  title       String
+  description String?              @db.Text
+  startTime   DateTime
+  endTime     DateTime
+  status      MeetingBookingStatus @default(PENDING)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  attendees MeetingAttendee[]
+  minutes   MeetingMinutes?
+
+  @@index([roomId])
+  @@index([organizerId])
+  @@index([startTime, endTime])
+  @@index([status])
+}
+
+model MeetingAttendee {
+  id        String         @id @default(cuid())
+  bookingId String
+  booking   MeetingBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  userId    String
+  isRequired Boolean       @default(true)
+  hasAccepted Boolean      @default(false)
+  createdAt DateTime       @default(now())
+
+  @@unique([bookingId, userId])
+  @@index([userId])
+}
+
+model MeetingMinutes {
+  id        String         @id @default(cuid())
+  bookingId String         @unique
+  booking   MeetingBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  content   String         @db.Text
+  createdBy String
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}

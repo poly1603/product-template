@@ -1,19 +1,9 @@
 {
+  "extends": "../../tsconfig.server.base.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "commonjs",
-    "moduleResolution": "node",
-    "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    "declaration": true,
-    "declarationDir": "./dist/server",
     "outDir": "./dist/server",
     "rootDir": "./server",
-    "lib": ["ES2022"]
+    "declarationDir": "./dist/server"
   },
-  "include": ["server/**/*.ts"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["server/**/*.ts"]
 }

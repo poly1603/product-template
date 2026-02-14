@@ -311,7 +311,7 @@ function onDrag(e: MouseEvent | TouchEvent) {
   const distance = Math.sqrt(
     Math.pow(currentPoint.x - lastPoint.x, 2) + Math.pow(currentPoint.y - lastPoint.y, 2)
   );
-  if (distance > 3) {
+  if (distance > 6) {
     dragPath.value.push(currentPoint);
     drawTrail();
   }

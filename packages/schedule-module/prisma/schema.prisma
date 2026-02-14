@@ -1,0 +1,156 @@
+// ============================================
+// Calendar (日历容器)
+// ============================================
+
+model Calendar {
+  id          String       @id @default(cuid())
+  name        String
+  description String?      @db.Text
+  color       String       @default("#3b82f6")
+  type        CalendarType @default(PERSONAL)
+
+  ownerId     String
+  isDefault   Boolean      @default(false)
+  isPublic    Boolean      @default(false)
+  sortOrder   Int          @default(0)
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  events      CalendarEvent[]
+
+  @@index([ownerId])
+  @@index([type])
+  @@index([isPublic])
+}
+
+enum CalendarType {
+  PERSONAL   // 个人日历
+  SHARED     // 共享日历
+  TEAM       // 团队日历
+}
+
+// ============================================
+// CalendarEvent (日程事件)
+// ============================================
+
+model CalendarEvent {
+  id          String        @id @default(cuid())
+  calendarId  String
+  calendar    Calendar      @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?       @db.Text
+  location    String?
+
+  startTime   DateTime
+  endTime     DateTime
+  isAllDay    Boolean       @default(false)
+
+  // 重复规则 (JSON: { type, interval, daysOfWeek, monthDay, endDate, count })
+  recurrenceRule String?    @db.Text
+
+  color       String?
+  category    EventCategory @default(OTHER)
+  status      EventStatus   @default(CONFIRMED)
+  priority    EventPriority @default(NORMAL)
+
+  creatorId   String
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  attendees   EventAttendee[]
+  reminders   EventReminder[]
+
+  @@index([calendarId])
+  @@index([creatorId])
+  @@index([startTime])
+  @@index([endTime])
+  @@index([status])
+  @@index([category])
+}
+
+enum EventCategory {
+  WORK       // 工作
+  PERSONAL   // 个人
+  MEETING    // 会议
+  TRAVEL     // 出行
+  BIRTHDAY   // 生日
+  HOLIDAY    // 假日
+  OTHER      // 其他
+}
+
+enum EventStatus {
+  CONFIRMED  // 已确认
+  TENTATIVE  // 暂定
+  CANCELLED  // 已取消
+}
+
+enum EventPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+// ============================================
+// EventAttendee (事件参与者)
+// ============================================
+
+model EventAttendee {
+  id          String         @id @default(cuid())
+  eventId     String
+  event       CalendarEvent  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  userId      String
+  displayName String?
+
+  role        AttendeeRole   @default(REQUIRED)
+  rsvpStatus  RsvpStatus     @default(PENDING)
+  respondedAt DateTime?
+
+  createdAt   DateTime       @default(now())
+
+  @@unique([eventId, userId])
+  @@index([userId])
+  @@index([rsvpStatus])
+}
+
+enum AttendeeRole {
+  ORGANIZER  // 组织者
+  REQUIRED   // 必须参加
+  OPTIONAL   // 可选参加
+}
+
+enum RsvpStatus {
+  PENDING    // 待回复
+  ACCEPTED   // 已接受
+  DECLINED   // 已拒绝
+  TENTATIVE  // 暂定
+}
+
+// ============================================
+// EventReminder (事件提醒)
+// ============================================
+
+model EventReminder {
+  id            String        @id @default(cuid())
+  eventId       String
+  event         CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  type          ReminderType  @default(NOTIFICATION)
+  minutesBefore Int           @default(15)
+  isSent        Boolean       @default(false)
+
+  createdAt     DateTime      @default(now())
+
+  @@index([eventId])
+  @@index([isSent])
+}
+
+enum ReminderType {
+  NOTIFICATION  // 站内通知
+  EMAIL         // 邮件
+  PUSH          // 推送
+}

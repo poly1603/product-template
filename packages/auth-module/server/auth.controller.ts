@@ -1,10 +1,10 @@
 import {
   Body, Controller, Get, Post, Req, UseGuards, Headers, Ip,
-  Delete, Param, Patch, BadRequestException, Inject, Optional,
+  Delete, Param, Patch, Inject, Optional,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags, ApiOperation } from '@nestjs/swagger';
-import { JwtAuthGuard, AuditService } from '@product/server-common';
-import { USER_SERVICE, type IUserService, CurrentUser, AuditAction, AuditTarget } from '@product/core';
+import { JwtAuthGuard } from '@product/server-common';
+import { USER_SERVICE, type IUserService, AUDIT_SERVICE, type IAuditService, CurrentUser, AuditAction, AuditTarget, BusinessException } from '@product/core';
 import { CaptchaService } from '@product/captcha/server';
 import { AuthService } from './services/auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -20,7 +20,7 @@ export class AuthController {
     private readonly loginLog: LoginLogService,
     private readonly session: SessionService,
     @Inject(USER_SERVICE) private readonly users: IUserService,
-    @Optional() private readonly audit: AuditService | null,
+    @Optional() @Inject(AUDIT_SERVICE) private readonly audit: IAuditService | null,
   ) {}
 
   // ==================== 验证码端点 ====================
@@ -205,11 +205,11 @@ export class AuthController {
     @Headers('user-agent') userAgent: string
   ) {
     if (!dto.oldPassword || !dto.newPassword) {
-      throw new BadRequestException('请输入旧密码和新密码');
+      throw BusinessException.badRequest('请输入旧密码和新密码');
     }
 
     if (dto.newPassword.length < 6) {
-      throw new BadRequestException('新密码长度至少为6位');
+      throw BusinessException.badRequest('新密码长度至少为6位');
     }
 
     try {
@@ -229,7 +229,7 @@ export class AuthController {
       return result;
     } catch (error) {
       if (error instanceof Error && error.message === 'Invalid password') {
-        throw new BadRequestException('当前密码错误');
+        throw BusinessException.badRequest('当前密码错误');
       }
       throw error;
     }
@@ -289,7 +289,7 @@ export class AuthController {
     // 查找目标会话，检查是否为当前会话
     const target = await this.session.findById(id);
     if (target && target.token === currentToken) {
-      throw new BadRequestException('不能踢出当前登录的会话');
+      throw BusinessException.badRequest('不能踢出当前登录的会话');
     }
     return this.session.revokeById(id);
   }

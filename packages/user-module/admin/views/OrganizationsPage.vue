@@ -36,6 +36,9 @@
             {{ row.name }}
           </span>
         </template>
+        <template #leader="{ row }">
+          {{ row.leaderUser?.name || '-' }}
+        </template>
         <template #status="{ row }">
           <t-tag :theme="row.status === 'ACTIVE' ? 'success' : 'default'" variant="light">
             {{ row.status === 'ACTIVE' ? '启用' : '禁用' }}
@@ -78,6 +81,11 @@
         <t-form-item v-if="editingOrg" label="编码">
           <t-input v-model="form.code" placeholder="请输入组织编码" />
         </t-form-item>
+        <t-form-item label="负责人">
+          <t-select v-model="form.leaderId" clearable filterable placeholder="选择负责人">
+            <t-option v-for="u in allUsers" :key="u.id" :value="u.id" :label="u.name ? `${u.name} (${u.email})` : u.email" />
+          </t-select>
+        </t-form-item>
         <t-form-item label="描述">
           <t-textarea v-model="form.description" placeholder="请输入描述" :maxlength="200" />
         </t-form-item>
@@ -107,12 +115,20 @@ const PlusIcon = Plus;
 const FolderIcon = Folder;
 const FileIcon = File;
 
+interface SimpleUser {
+  id: string;
+  name: string | null;
+  email: string;
+}
+
 interface Organization {
   id: string;
   name: string;
   code: string | null;
   description: string | null;
   parentId: string | null;
+  leaderId: string | null;
+  leaderUser?: { id: string; name: string; email: string; avatar: string | null } | null;
   level: number;
   path: string;
   sort: number;
@@ -126,6 +142,7 @@ const loading = ref(false);
 const saving = ref(false);
 const organizations = ref<Organization[]>([]);
 const search = ref('');
+const allUsers = ref<SimpleUser[]>([]);
 
 const dialogVisible = ref(false);
 const editingOrg = ref<Organization | null>(null);
@@ -134,13 +151,15 @@ const form = reactive({
   code: '',
   description: '',
   parentId: null as string | null,
+  leaderId: null as string | null,
   sort: 0,
   status: 'ACTIVE' as 'ACTIVE' | 'INACTIVE'
 });
 
 const columns = [
-  { colKey: 'name', title: '组织名称', width: 300 },
+  { colKey: 'name', title: '组织名称', width: 280 },
   { colKey: 'code', title: '编码', width: 120 },
+  { colKey: 'leader', title: '负责人', width: 120 },
   { colKey: 'status', title: '状态', width: 80 },
   { colKey: 'sort', title: '排序', width: 80 },
   { colKey: 'createdAt', title: '创建时间', width: 160 },
@@ -199,12 +218,20 @@ async function loadOrganizations() {
   }
 }
 
+async function loadUsers() {
+  try {
+    const res = await apiGet<{ items: SimpleUser[] }>('/users?pageSize=500');
+    allUsers.value = res.items;
+  } catch {}
+}
+
 function openCreate(parentId: string | null) {
   editingOrg.value = null;
   form.name = '';
   form.code = '';
   form.description = '';
   form.parentId = parentId;
+  form.leaderId = null;
   form.sort = 0;
   form.status = 'ACTIVE';
   dialogVisible.value = true;
@@ -216,6 +243,7 @@ function openEdit(org: Organization) {
   form.code = org.code || '';
   form.description = org.description || '';
   form.parentId = org.parentId;
+  form.leaderId = org.leaderUser?.id || null;
   form.sort = org.sort;
   form.status = org.status;
   dialogVisible.value = true;
@@ -233,6 +261,7 @@ async function saveOrganization() {
       code: form.code.trim() || null,
       description: form.description.trim() || null,
       parentId: form.parentId,
+      leaderId: form.leaderId,
       sort: form.sort,
       status: form.status
     };
@@ -291,6 +320,7 @@ async function confirmDelete(org: Organization) {
 }
 
 loadOrganizations();
+loadUsers();
 </script>
 
 <style scoped>

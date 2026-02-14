@@ -12,6 +12,8 @@ model Organization {
   level       Int      @default(1)
   sortOrder   Int      @default(0)
   leader      String?
+  leaderId    String?
+  leaderUser  User?    @relation("OrgLeader", fields: [leaderId], references: [id], onDelete: SetNull)
   phone       String?
   description String?  @db.Text
   isEnabled   Boolean  @default(true)
@@ -20,6 +22,7 @@ model Organization {
   users       User[]
 
   @@index([parentId])
+  @@index([leaderId])
   @@index([path(length: 255)])
   @@index([isEnabled])
 }
@@ -56,7 +59,10 @@ model User {
   organizationId String?
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   position       String?
-  employeeNo     String?
+  employeeNo     String?      @unique
+  managerId      String?
+  manager        User?        @relation("UserManager", fields: [managerId], references: [id], onDelete: SetNull)
+  subordinates   User[]       @relation("UserManager")
   groupId        String?
   group          UserGroup?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
   role           UserRole     @default(USER)
@@ -70,10 +76,52 @@ model User {
   auditLogs      AuditLog[]
   loginLogs      LoginLog[]
   sessions       UserSession[]
+  notifications  Notification[]
+  positions      UserPosition[]
+  ledOrganizations Organization[] @relation("OrgLeader")
 
   @@index([organizationId])
   @@index([groupId])
+  @@index([managerId])
   @@index([status])
+}
+
+model Position {
+  id          String         @id @default(cuid())
+  name        String
+  code        String         @unique
+  parentId    String?
+  parent      Position?      @relation("PositionTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Position[]     @relation("PositionTree")
+  path        String?        @db.Text
+  level       Int            @default(1)
+  grade       Int            @default(0)
+  description String?        @db.Text
+  isEnabled   Boolean        @default(true)
+  sortOrder   Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  users       UserPosition[]
+
+  @@index([parentId])
+  @@index([path(length: 255)])
+  @@index([isEnabled])
+}
+
+model UserPosition {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  positionId String
+  position   Position  @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  isPrimary  Boolean   @default(false)
+  startDate  DateTime?
+  endDate    DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([userId, positionId])
+  @@index([userId])
+  @@index([positionId])
 }
 
 enum Gender {
@@ -91,22 +139,4 @@ enum UserStatus {
   ACTIVE
   INACTIVE
   BANNED
-}
-
-model AuditLog {
-  id        String   @id @default(cuid())
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  action    String
-  target    String
-  targetId  String?
-  details   String?  @db.Text
-  ip        String?
-  userAgent String?  @db.Text
-  createdAt DateTime @default(now())
-
-  @@index([userId])
-  @@index([action])
-  @@index([target])
-  @@index([createdAt])
 }

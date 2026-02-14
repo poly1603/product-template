@@ -1,0 +1,80 @@
+// ============================================
+// Notification (通知主表)
+// ============================================
+
+model Notification {
+  id          String             @id @default(cuid())
+  title       String
+  content     String             @db.LongText
+  type        NotificationType   @default(SYSTEM)
+  priority    NotificationPriority @default(NORMAL)
+
+  // 目标范围
+  scope       NotificationScope  @default(ALL)
+  scopeTarget String?            @db.Text  // JSON: 当 scope=ROLE 时存角色列表, scope=USER 时存用户 ID 列表
+
+  // 发送者
+  senderId    String?
+  sender      User?              @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  // 发布状态
+  isPublished Boolean            @default(false)
+  publishedAt DateTime?
+  expiresAt   DateTime?
+
+  // 扩展元数据 (JSON: 跳转链接、图标、附件等)
+  metadata    String?            @db.Text
+
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  recipients  NotificationRecipient[]
+
+  @@index([type])
+  @@index([isPublished])
+  @@index([publishedAt])
+  @@index([senderId])
+  @@index([scope])
+}
+
+enum NotificationType {
+  SYSTEM        // 系统通知
+  PERSONAL      // 个人通知
+  ANNOUNCEMENT  // 公告
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum NotificationScope {
+  ALL    // 全体用户
+  ROLE   // 指定角色
+  USER   // 指定用户
+}
+
+// ============================================
+// NotificationRecipient (通知接收人/阅读状态)
+// ============================================
+
+model NotificationRecipient {
+  id              String       @id @default(cuid())
+  notificationId  String
+  notification    Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  userId          String
+  // 注意: 不添加 User 关联以避免与其他模块的 User 关联冲突
+
+  isRead          Boolean      @default(false)
+  readAt          DateTime?
+  isDeleted       Boolean      @default(false)
+
+  createdAt       DateTime     @default(now())
+
+  @@unique([notificationId, userId])
+  @@index([userId])
+  @@index([isRead])
+  @@index([isDeleted])
+}

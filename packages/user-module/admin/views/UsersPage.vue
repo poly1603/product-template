@@ -45,6 +45,9 @@
         <template #avatar="{ row }">
           <t-avatar size="small">{{ row.name?.[0] || row.email[0] }}</t-avatar>
         </template>
+        <template #employeeNo="{ row }">
+          {{ row.employeeNo || '-' }}
+        </template>
         <template #username="{ row }">
           {{ row.username || '-' }}
         </template>
@@ -53,6 +56,17 @@
         </template>
         <template #group="{ row }">
           {{ row.group?.name || '-' }}
+        </template>
+        <template #manager="{ row }">
+          {{ row.manager?.name || '-' }}
+        </template>
+        <template #positions="{ row }">
+          <template v-if="row.positions?.length">
+            <t-tag v-for="up in row.positions" :key="up.position.id" size="small" variant="light" :theme="up.isPrimary ? 'primary' : 'default'" style="margin-right: 4px">
+              {{ up.position.name }}
+            </t-tag>
+          </template>
+          <span v-else style="color: #a1a1aa">-</span>
         </template>
         <template #status="{ row }">
           <t-tag :theme="statusTheme(row.status)" variant="light">{{ statusLabel(row.status) }}</t-tag>
@@ -111,6 +125,19 @@
             <t-option v-for="g in userGroups" :key="g.id" :value="g.id" :label="g.name" />
           </t-select>
         </t-form-item>
+        <t-form-item label="工号" name="employeeNo">
+          <t-input v-model="form.employeeNo" placeholder="请输入工号" />
+        </t-form-item>
+        <t-form-item label="上级" name="managerId">
+          <t-select v-model="form.managerId" clearable filterable placeholder="选择直属上级">
+            <t-option v-for="u in managerOptions" :key="u.id" :value="u.id" :label="u.name ? `${u.name} (${u.email})` : u.email" />
+          </t-select>
+        </t-form-item>
+        <t-form-item label="岗位" name="positionIds">
+          <t-select v-model="form.positionIds" multiple clearable placeholder="选择岗位（可多选）">
+            <t-option v-for="p in flatPositions" :key="p.id" :value="p.id" :label="'　'.repeat(p.level - 1) + p.name" />
+          </t-select>
+        </t-form-item>
       </t-form>
     </t-dialog>
   </t-space>
@@ -122,6 +149,14 @@ import { MessagePlugin } from 'tdesign-vue-next';
 import { Search, UserPlus } from 'lucide-vue-next';
 import { apiGet, apiPost, apiPatch, apiDelete } from '@product/admin-common';
 
+interface PositionItem {
+  id: string;
+  name: string;
+  code: string;
+  level: number;
+  children?: PositionItem[];
+}
+
 const SearchIcon = Search;
 const UserPlusIcon = UserPlus;
 
@@ -131,6 +166,7 @@ interface User {
   username: string | null;
   name: string | null;
   avatar: string | null;
+  employeeNo: string | null;
   role: 'ADMIN' | 'USER';
   status: 'ACTIVE' | 'INACTIVE' | 'BANNED';
   lastLoginAt: string | null;
@@ -138,6 +174,8 @@ interface User {
   updatedAt: string;
   organization?: { id: string; name: string } | null;
   group?: { id: string; name: string } | null;
+  manager?: { id: string; name: string; email: string } | null;
+  positions?: { isPrimary: boolean; position: { id: string; name: string; code: string } }[];
 }
 
 interface Organization {
@@ -172,9 +210,10 @@ const statusFilter = ref<string>('');
 const organizationFilter = ref<string>('');
 const groupFilter = ref<string>('');
 
-// Organization and group options
+// Organization, group, and position options
 const organizations = ref<Organization[]>([]);
 const userGroups = ref<UserGroup[]>([]);
+const allPositions = ref<PositionItem[]>([]);
 
 // Flatten organization tree for select
 const flatOrganizations = computed(() => {
@@ -198,18 +237,42 @@ const form = reactive({
   username: '',
   name: '',
   password: '',
+  employeeNo: '',
   status: 'ACTIVE' as 'ACTIVE' | 'INACTIVE' | 'BANNED',
   organizationId: null as string | null,
-  groupId: null as string | null
+  groupId: null as string | null,
+  managerId: null as string | null,
+  positionIds: [] as string[],
+});
+
+const managerOptions = computed(() => {
+  // Exclude the editing user from manager options to prevent self-reference
+  const excludeId = editingUser.value?.id;
+  return users.value.filter(u => u.id !== excludeId).map(u => ({ id: u.id, name: u.name, email: u.email }));
+});
+
+const flatPositions = computed(() => {
+  const result: PositionItem[] = [];
+  const flatten = (items: PositionItem[]) => {
+    for (const item of items) {
+      result.push(item);
+      if (item.children?.length) flatten(item.children);
+    }
+  };
+  flatten(allPositions.value);
+  return result;
 });
 
 const columns = [
   { colKey: 'avatar', title: '', width: 60 },
+  { colKey: 'employeeNo', title: '工号', width: 100 },
   { colKey: 'email', title: '邮箱', ellipsis: true },
   { colKey: 'username', title: '用户名', width: 120 },
   { colKey: 'name', title: '姓名', width: 100 },
   { colKey: 'organization', title: '组织', width: 120 },
   { colKey: 'group', title: '角色', width: 100 },
+  { colKey: 'positions', title: '岗位', width: 160 },
+  { colKey: 'manager', title: '直属上级', width: 120 },
   { colKey: 'status', title: '状态', width: 80 },
   { colKey: 'createdAt', title: '创建时间', width: 160 },
   { colKey: 'actions', title: '操作', width: 140 }
@@ -277,6 +340,12 @@ async function loadUserGroups() {
   } catch {}
 }
 
+async function loadPositions() {
+  try {
+    allPositions.value = await apiGet<PositionItem[]>('/position/tree');
+  } catch {}
+}
+
 function onPageChange(pageInfo: { current: number; pageSize: number }) {
   page.value = pageInfo.current;
   pageSize.value = pageInfo.pageSize;
@@ -289,9 +358,12 @@ function openCreate() {
   form.username = '';
   form.name = '';
   form.password = '';
+  form.employeeNo = '';
   form.status = 'ACTIVE';
   form.organizationId = null;
   form.groupId = null;
+  form.managerId = null;
+  form.positionIds = [];
   dialogVisible.value = true;
 }
 
@@ -301,9 +373,12 @@ function openEdit(user: User) {
   form.username = user.username || '';
   form.name = user.name || '';
   form.password = '';
+  form.employeeNo = user.employeeNo || '';
   form.status = user.status;
   form.organizationId = user.organization?.id || null;
   form.groupId = user.group?.id || null;
+  form.managerId = user.manager?.id || null;
+  form.positionIds = user.positions?.map((p) => p.position.id) || [];
   dialogVisible.value = true;
 }
 
@@ -315,9 +390,12 @@ async function saveUser() {
         email: form.email,
         username: form.username || null,
         name: form.name || null,
+        employeeNo: form.employeeNo || null,
         status: form.status,
         organizationId: form.organizationId,
-        groupId: form.groupId
+        groupId: form.groupId,
+        managerId: form.managerId,
+        positionIds: form.positionIds,
       };
       if (form.password) data.password = form.password;
       await apiPatch(`/users/${editingUser.value.id}`, data);
@@ -328,9 +406,12 @@ async function saveUser() {
         username: form.username || null,
         name: form.name || null,
         password: form.password,
+        employeeNo: form.employeeNo || null,
         status: form.status,
         organizationId: form.organizationId,
-        groupId: form.groupId
+        groupId: form.groupId,
+        managerId: form.managerId,
+        positionIds: form.positionIds,
       });
       MessagePlugin.success('创建成功');
     }
@@ -356,6 +437,7 @@ async function deleteUser(id: string) {
 loadUsers();
 loadOrganizations();
 loadUserGroups();
+loadPositions();
 </script>
 
 <style scoped>

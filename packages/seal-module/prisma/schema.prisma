@@ -1,0 +1,64 @@
+// @product/seal-module schema fragment
+
+enum SealType {
+  OFFICIAL
+  CONTRACT
+  FINANCIAL
+  LEGAL
+  OTHER
+}
+
+enum SealAppStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  USED
+}
+
+model Seal {
+  id        String   @id @default(cuid())
+  name      String
+  type      SealType @default(OFFICIAL)
+  keeper    String?
+  isEnabled Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  applications SealApplication[]
+  usageLogs    SealUsageLog[]
+
+  @@index([type])
+}
+
+model SealApplication {
+  id         String        @id @default(cuid())
+  sealId     String
+  seal       Seal          @relation(fields: [sealId], references: [id])
+  userId     String
+  purpose    String        @db.Text
+  documentName String?
+  copies     Int           @default(1)
+  status     SealAppStatus @default(PENDING)
+  approvedBy String?
+  approvedAt DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([sealId])
+  @@index([userId])
+  @@index([status])
+}
+
+model SealUsageLog {
+  id            String   @id @default(cuid())
+  sealId        String
+  seal          Seal     @relation(fields: [sealId], references: [id])
+  applicationId String?
+  userId        String
+  documentName  String?
+  usedAt        DateTime @default(now())
+  remark        String?
+
+  @@index([sealId])
+  @@index([userId])
+}

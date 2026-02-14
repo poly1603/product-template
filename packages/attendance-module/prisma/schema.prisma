@@ -1,0 +1,91 @@
+// @product/attendance-module schema fragment
+
+enum CheckType {
+  CHECK_IN
+  CHECK_OUT
+}
+
+enum AttendanceStatus {
+  NORMAL
+  LATE
+  EARLY
+  ABSENT
+  LEAVE
+  OVERTIME
+}
+
+model AttendanceRule {
+  id              String   @id @default(cuid())
+  name            String
+  checkInTime     String   @default("09:00")
+  checkOutTime    String   @default("18:00")
+  lateThreshold   Int      @default(15)
+  earlyThreshold  Int      @default(15)
+  isDefault       Boolean  @default(false)
+  isEnabled       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isDefault])
+}
+
+model ShiftType {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  startTime   String
+  endTime     String
+  color       String?
+  isEnabled   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model WorkSchedule {
+  id        String   @id @default(cuid())
+  userId    String
+  date      DateTime @db.Date
+  shiftCode String?
+  isRestDay Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
+}
+
+model AttendanceRecord {
+  id        String           @id @default(cuid())
+  userId    String
+  date      DateTime         @db.Date
+  checkType CheckType
+  checkTime DateTime
+  location  String?
+  device    String?
+  status    AttendanceStatus @default(NORMAL)
+  remark    String?
+  createdAt DateTime         @default(now())
+
+  @@index([userId])
+  @@index([date])
+  @@index([userId, date])
+}
+
+model AttendanceSummary {
+  id            String   @id @default(cuid())
+  userId        String
+  month         String
+  workDays      Int      @default(0)
+  actualDays    Int      @default(0)
+  lateDays      Int      @default(0)
+  earlyDays     Int      @default(0)
+  absentDays    Int      @default(0)
+  leaveDays     Int      @default(0)
+  overtimeHours Float    @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, month])
+  @@index([month])
+}

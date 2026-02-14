@@ -22,7 +22,7 @@
           <a
             v-for="item in visibleItems(section.items)"
             :key="item.path"
-            :class="['nav-item', { active: route.path === item.path }]"
+            :class="['nav-item', { active: isMenuActive(item.path) }]"
             @click="router.push(item.path)"
           >
             <component :is="item.icon" class="nav-icon" v-if="item.icon" />
@@ -37,6 +37,13 @@
       <!-- 顶部栏 -->
       <header class="topbar">
         <div class="topbar-left">
+          <div v-if="breadcrumbs.length > 1" class="breadcrumbs">
+            <template v-for="(crumb, i) in breadcrumbs" :key="crumb.path">
+              <span v-if="i > 0" class="breadcrumb-sep">/</span>
+              <a v-if="i < breadcrumbs.length - 1" class="breadcrumb-link" @click="router.push(crumb.path)">{{ crumb.label }}</a>
+              <span v-else class="breadcrumb-current">{{ crumb.label }}</span>
+            </template>
+          </div>
           <h1 class="page-title">{{ pageTitle }}</h1>
         </div>
 
@@ -168,6 +175,15 @@ const pageTitle = computed(() => {
   return '管理后台';
 });
 
+// 前缀匹配：/hr 匹配 /hr 和 /hr/xxx，但不会让 /user 匹配 /user-group
+function isMenuActive(itemPath: string): boolean {
+  const currentPath = route.path;
+  if (currentPath === itemPath) return true;
+  // 前缀匹配子路由
+  if (currentPath.startsWith(itemPath + '/')) return true;
+  return false;
+}
+
 // 根据权限过滤可见菜单项
 function visibleItems(items: AdminMenuItem[]): AdminMenuItem[] {
   return items.filter(item => {
@@ -176,6 +192,22 @@ function visibleItems(items: AdminMenuItem[]): AdminMenuItem[] {
     return hasPermission(item.permission);
   });
 }
+
+// 面包屑：如果当前路径以某个菜单项路径为前缀，则生成面包屑
+const breadcrumbs = computed(() => {
+  const path = route.path;
+  const crumbs: { label: string; path: string }[] = [];
+  for (const section of menuSections) {
+    for (const item of section.items) {
+      if (path !== item.path && path.startsWith(item.path + '/')) {
+        crumbs.push({ label: item.label, path: item.path });
+        crumbs.push({ label: (route.meta?.title as string) || '详情', path });
+        return crumbs;
+      }
+    }
+  }
+  return crumbs;
+});
 
 // 主题图标
 const currentThemeIcon = computed(() => {
@@ -401,8 +433,38 @@ function onUserMenuClick(data: { value: string }) {
 
 .topbar-left {
   display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.breadcrumbs {
+  display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 6px;
+  font-size: 13px;
+  margin-right: 4px;
+}
+
+.breadcrumb-link {
+  color: var(--admin-primary-color);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.breadcrumb-link:hover {
+  opacity: 0.8;
+}
+
+.breadcrumb-sep {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+
+.breadcrumb-current {
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .page-title {
@@ -410,6 +472,7 @@ function onUserMenuClick(data: { value: string }) {
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
+  white-space: nowrap;
 }
 
 .topbar-right {
@@ -521,6 +584,26 @@ function onUserMenuClick(data: { value: string }) {
   flex: 1;
   padding: 24px;
   overflow-y: auto;
+}
+
+/* 自定义滚动条 */
+.sidebar-nav::-webkit-scrollbar,
+.page-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+.page-content::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 2px;
+}
+
+.page-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.2);
 }
 
 /* 响应式 */

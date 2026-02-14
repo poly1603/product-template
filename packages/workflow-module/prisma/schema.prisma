@@ -1,0 +1,168 @@
+// @product/workflow-module schema fragment
+// 由 merge-schema 工具合并到 apps/api/prisma/schema.prisma
+
+// ═══════════════════════════════════════════
+// 枚举
+// ═══════════════════════════════════════════
+
+enum WfNodeType {
+  START
+  END
+  APPROVAL
+  CC
+  CONDITION
+  COUNTERSIGN
+}
+
+enum WfInstanceStatus {
+  RUNNING
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+enum WfTaskStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  TRANSFERRED
+}
+
+enum WfAction {
+  APPROVE
+  REJECT
+  TRANSFER
+  COMMENT
+}
+
+// ═══════════════════════════════════════════
+// 流程定义
+// ═══════════════════════════════════════════
+
+model WorkflowDefinition {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  name        String
+  description String?   @db.Text
+  category    String?
+  icon        String?
+  version     Int       @default(1)
+  isEnabled   Boolean   @default(true)
+  createdBy   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  nodes     WorkflowNode[]
+  edges     WorkflowEdge[]
+  instances WorkflowInstance[]
+
+  @@index([isEnabled])
+  @@index([category])
+}
+
+// ═══════════════════════════════════════════
+// 流程节点
+// ═══════════════════════════════════════════
+
+model WorkflowNode {
+  id           String     @id @default(cuid())
+  definitionId String
+  definition   WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Cascade)
+  nodeKey      String
+  name         String
+  type         WfNodeType
+  assigneeType String?
+  assigneeId   String?
+  config       String?    @db.Text
+  posX         Float      @default(0)
+  posY         Float      @default(0)
+  sortOrder    Int        @default(0)
+  createdAt    DateTime   @default(now())
+
+  @@unique([definitionId, nodeKey])
+  @@index([definitionId])
+}
+
+// ═══════════════════════════════════════════
+// 流程连线
+// ═══════════════════════════════════════════
+
+model WorkflowEdge {
+  id             String     @id @default(cuid())
+  definitionId   String
+  definition     WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Cascade)
+  sourceNodeKey  String
+  targetNodeKey  String
+  conditionExpr  String?    @db.Text
+  label          String?
+  sortOrder      Int        @default(0)
+  createdAt      DateTime   @default(now())
+
+  @@index([definitionId])
+}
+
+// ═══════════════════════════════════════════
+// 流程实例
+// ═══════════════════════════════════════════
+
+model WorkflowInstance {
+  id             String           @id @default(cuid())
+  definitionId   String
+  definition     WorkflowDefinition @relation(fields: [definitionId], references: [id])
+  businessKey    String?
+  initiatorId    String
+  currentNodeKey String?
+  status         WfInstanceStatus @default(RUNNING)
+  variables      String?          @db.Text
+  completedAt    DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  tasks WorkflowTask[]
+  ccRecords WorkflowCc[]
+
+  @@index([definitionId])
+  @@index([initiatorId])
+  @@index([status])
+  @@index([businessKey])
+}
+
+// ═══════════════════════════════════════════
+// 审批任务
+// ═══════════════════════════════════════════
+
+model WorkflowTask {
+  id           String       @id @default(cuid())
+  instanceId   String
+  instance     WorkflowInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  nodeKey      String
+  nodeName     String
+  assigneeId   String
+  status       WfTaskStatus @default(PENDING)
+  action       WfAction?
+  comment      String?      @db.Text
+  handledAt    DateTime?
+  createdAt    DateTime     @default(now())
+
+  @@index([instanceId])
+  @@index([assigneeId])
+  @@index([status])
+  @@index([assigneeId, status])
+}
+
+// ═══════════════════════════════════════════
+// 抄送记录
+// ═══════════════════════════════════════════
+
+model WorkflowCc {
+  id         String   @id @default(cuid())
+  instanceId String
+  instance   WorkflowInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  nodeKey    String
+  userId     String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([instanceId])
+  @@index([userId])
+}

@@ -37,6 +37,7 @@ export const ErrorCodes = {
   TOKEN_EXPIRED: 2002,
   TOKEN_INVALID: 2003,
   FORBIDDEN: 2004,
+  SESSION_REVOKED: 2011,
 } as const;
 
 /**
@@ -73,10 +74,14 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
   if (
     json.code === ErrorCodes.UNAUTHORIZED ||
     json.code === ErrorCodes.TOKEN_EXPIRED ||
-    json.code === ErrorCodes.TOKEN_INVALID
+    json.code === ErrorCodes.TOKEN_INVALID ||
+    json.code === ErrorCodes.SESSION_REVOKED
   ) {
     clearAuth();
-    sessionStorage.setItem('session_kicked', '1');
+    // 仅被管理员踢出时设置标记
+    if (json.code === ErrorCodes.SESSION_REVOKED) {
+      sessionStorage.setItem('session_kicked', '1');
+    }
     window.location.href = '/login';
     const err: HttpError = { code: json.code, status: 401, message: json.message };
     throw err;

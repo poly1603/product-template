@@ -1,3 +1,5 @@
+import type { LoginLogEntry, PaginatedResult } from './shared-types';
+
 /**
  * 登录日志服务接口
  *
@@ -5,11 +7,11 @@
  */
 export interface ILoginLogService {
   /** 记录登录日志 */
-  create(dto: CreateLoginLogDto): Promise<any>;
+  create(dto: CreateLoginLogDto): Promise<LoginLogEntry>;
   /** 查询登录日志 */
-  findAll(params: LoginLogQueryParams): Promise<any>;
+  findAll(params: LoginLogQueryParams): Promise<PaginatedResult<LoginLogEntry>>;
   /** 获取用户最近的登录记录 */
-  getRecentByUser(userId: string, limit?: number): Promise<any[]>;
+  getRecentByUser(userId: string, limit?: number): Promise<LoginLogEntry[]>;
   /** 统计最近登录失败次数 */
   countRecentFailures(email: string, minutes?: number): Promise<number>;
 }
