@@ -16,20 +16,20 @@
     "prisma:merge": "tsx scripts/merge-schemas.ts"
   },
   "devDependencies": {
-    "@eslint/js": "^9.0.0",
-    "@railway/cli": "^4.29.0",
-    "chokidar": "^4.0.3",
-    "eslint": "^9.0.0",
-    "eslint-plugin-vue": "^9.0.0",
-    "globals": "^15.0.0",
-    "netlify-cli": "^23.15.0",
+    "@eslint/js": "^10.0.1",
+    "@railway/cli": "^4.30.4",
+    "chokidar": "^5.0.0",
+    "eslint": "^10.0.2",
+    "eslint-plugin-vue": "^10.8.0",
+    "globals": "^17.3.0",
+    "netlify-cli": "^23.15.1",
     "node-pty": "^1.0.0",
     "tsx": "^4.19.2",
-    "turbo": "^2.5.6",
-    "typescript-eslint": "^8.0.0",
-    "vue-eslint-parser": "^9.0.0",
-    "vercel": "^50.10.0",
-    "wrangler": "^4.62.0",
+    "turbo": "^2.8.10",
+    "typescript-eslint": "^8.56.1",
+    "vue-eslint-parser": "^10.4.0",
+    "vercel": "^50.22.1",
+    "wrangler": "^4.68.0",
     "yaml": "^2.8.1"
   }
 }
