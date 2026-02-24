@@ -13,7 +13,7 @@
                 <t-input v-model="config.heroTitle" placeholder="首页大标题" />
               </t-form-item>
               <t-form-item label="副标题">
-                <t-textarea v-model="config.heroSubtitle" placeholder="副标题描述" :autosize="{ minRows: 2 }" />
+                <t-textarea v-model="config.heroSubtitle" placeholder="副标题描述" :autosize="false" :rows="2" />
               </t-form-item>
               <t-form-item label="按钮文字">
                 <t-input v-model="config.heroButtonText" placeholder="如：立即体验" />
@@ -53,7 +53,7 @@
                 <t-input v-model="config.aboutTitle" placeholder="关于页面标题" />
               </t-form-item>
               <t-form-item label="内容">
-                <t-textarea v-model="config.aboutContent" placeholder="关于页面内容" :autosize="{ minRows: 4 }" />
+                <t-textarea v-model="config.aboutContent" placeholder="关于页面内容" :autosize="false" :rows="4" />
               </t-form-item>
             </t-form>
           </div>

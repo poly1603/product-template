@@ -1,8 +1,19 @@
 import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient as PrismaClientType } from '@prisma/client';
+
+function loadPrismaClient(): typeof import('@prisma/client') {
+  try {
+    return require(require.resolve('@prisma/client', { paths: [process.cwd()] }));
+  } catch {
+    return require('@prisma/client');
+  }
+}
+
+const { PrismaClient } = loadPrismaClient();
+const PrismaClientBase: new (...args: any[]) => PrismaClientType = PrismaClient as any;
 
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+export class PrismaService extends PrismaClientBase implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
   private connected = false;
 

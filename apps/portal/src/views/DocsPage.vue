@@ -124,7 +124,7 @@ function formatDate(dateStr: string) {
 
 async function loadDocs() {
   try {
-    docs.value = await apiGet('/public/config/docs');
+    docs.value = await apiGet<DocItem[]>('/public/cms/docs');
     // Auto-select first doc if none selected
     if (docs.value.length > 0 && !currentSlug.value) {
       selectDoc(docs.value[0].slug);
@@ -139,8 +139,7 @@ async function selectDoc(slug: string) {
   router.replace({ query: { doc: slug } });
   loading.value = true;
   try {
-    const doc = await apiGet(`/public/config/docs/${slug}`);
-    currentDoc.value = doc;
+    currentDoc.value = await apiGet<DocDetail>(`/public/cms/docs/${slug}`);
   } catch {
     currentDoc.value = null;
   } finally {

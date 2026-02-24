@@ -28,6 +28,10 @@ export interface HttpError {
   errors?: any[];
 }
 
+type RequestOptions = {
+  params?: Record<string, unknown>;
+};
+
 /**
  * 错误码常量
  */
@@ -47,14 +51,39 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
   const base = getApiBaseUrl();
   const token = getAccessToken();
 
-  const res = await fetch(`${base}${path}`, {
+  const options: RequestOptions | undefined =
+    typeof body === 'object' && body !== null && (body as any).params && method === 'GET'
+      ? (body as any)
+      : undefined;
+
+  const bodyData = options ? undefined : body;
+
+  const url = (() => {
+    if (!options?.params) return `${base}${path}`;
+    const sp = new URLSearchParams();
+    for (const [k, v] of Object.entries(options.params)) {
+      if (v === undefined || v === null || v === '') continue;
+      if (Array.isArray(v)) {
+        for (const item of v) {
+          if (item === undefined || item === null || item === '') continue;
+          sp.append(k, String(item));
+        }
+      } else {
+        sp.append(k, String(v));
+      }
+    }
+    const qs = sp.toString();
+    return qs ? `${base}${path}${path.includes('?') ? '&' : '?'}${qs}` : `${base}${path}`;
+  })();
+
+  const res = await fetch(url, {
     method,
     headers: {
       'Accept': 'application/json',
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: bodyData ? JSON.stringify(bodyData) : undefined,
   });
 
   // 解析响应
@@ -101,8 +130,8 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
   return json.data;
 }
 
-export async function apiGet<T>(path: string): Promise<T> {
-  return await apiRequest<T>('GET', path);
+export async function apiGet<T>(path: string, options?: RequestOptions): Promise<T> {
+  return await apiRequest<T>('GET', path, options);
 }
 
 export async function apiPost<T>(path: string, body?: unknown): Promise<T> {

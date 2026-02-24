@@ -15,7 +15,10 @@ export class ReportController {
   @Post()
   async create(@Body() body: any) { return this.service.createTemplate(body); }
   @Get(':id')
-  async findById(@Param('id') id: string) { return this.service.findTemplateById(id); }
+  async findById(@Param('id') id: string) {
+    if (id === 'stats') return this.service.getStats();
+    return this.service.findTemplateById(id);
+  }
   @Put(':id')
   async update(@Param('id') id: string, @Body() body: any) { return this.service.updateTemplate(id, body); }
   @Delete(':id')

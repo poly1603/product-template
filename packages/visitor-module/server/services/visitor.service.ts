@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '@product/server-common';
 
 @Injectable()
 export class VisitorService {
-  constructor(private readonly prisma: PrismaService & Record<string, any>) {}
+  constructor(
+    @Inject('PrismaService') private readonly prisma: PrismaService & Record<string, any>,
+  ) {}
 
   /* ──── Registrations ──── */
   async findAllRegistrations(query: any) {

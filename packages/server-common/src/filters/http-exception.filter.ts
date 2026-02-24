@@ -153,6 +153,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       case 404: return ErrorCodes.RESOURCE_NOT_FOUND;
       case 409: return ErrorCodes.RESOURCE_CONFLICT;
       case 429: return ErrorCodes.RATE_LIMIT_EXCEEDED;
+      case 503: return ErrorCodes.EXTERNAL_SERVICE_ERROR;
+      case 504: return ErrorCodes.EXTERNAL_SERVICE_ERROR;
       default: return status >= 500 ? ErrorCodes.INTERNAL_ERROR : ErrorCodes.BAD_REQUEST;
     }
   }

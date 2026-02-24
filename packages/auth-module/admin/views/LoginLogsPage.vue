@@ -162,7 +162,7 @@ const page = ref(1);
 const pageSize = ref(20);
 const search = ref('');
 const statusFilter = ref('');
-const dateRange = ref<[string, string] | null>(null);
+const dateRange = ref<string[]>([]);
 
 const columns = computed(() => {
   const cols = [
@@ -240,7 +240,7 @@ async function loadLogs() {
     params.set('page', String(page.value));
     params.set('pageSize', String(pageSize.value));
     if (statusFilter.value) params.set('status', statusFilter.value);
-    if (dateRange.value) {
+    if (dateRange.value && dateRange.value.length === 2) {
       params.set('startDate', dateRange.value[0]);
       params.set('endDate', dateRange.value[1]);
     }

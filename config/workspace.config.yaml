@@ -44,16 +44,16 @@ envs:
   # Staging environment
   staging:
     apiBaseUrl: "https://staging-api.example.com"
-    databaseUrl: "mysql://root:swimly1990.@60.205.110.179:3306/app"
-    redisUrl: "redis://:swimly1990.@60.205.110.179:6379"
+    databaseUrl: "mysql://app:change-me@staging-db.example.com:3306/app"
+    redisUrl: "redis://:change-me@staging-redis.example.com:6379"
     jwtAccessSecret: "staging-access-secret-change-me"
     jwtRefreshSecret: "staging-refresh-secret-change-me"
 
   # Production environment (default for: pnpm build, pnpm deploy:run)
   prod:
     apiBaseUrl: "https://api.example.com"
-    databaseUrl: "mysql://root:swimly1990.@60.205.110.179:3306/app"
-    redisUrl: "redis://:swimly1990.@60.205.110.179:6379"
+    databaseUrl: "mysql://app:change-me@prod-db.example.com:3306/app"
+    redisUrl: "redis://:change-me@prod-redis.example.com:6379"
     jwtAccessSecret: "prod-access-secret-change-me"
     jwtRefreshSecret: "prod-refresh-secret-change-me"
 

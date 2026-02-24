@@ -11,7 +11,7 @@
           <t-input v-model="config.appName" placeholder="App 名称" />
         </t-form-item>
         <t-form-item label="应用描述">
-          <t-textarea v-model="config.appDescription" placeholder="App 描述" :autosize="{ minRows: 2 }" />
+          <t-textarea v-model="config.appDescription" placeholder="App 描述" :autosize="false" :rows="2" />
         </t-form-item>
 
         <t-divider>版本控制</t-divider>
@@ -22,7 +22,7 @@
           <t-input v-model="config.minVersion" placeholder="如：1.0.0" />
         </t-form-item>
         <t-form-item label="更新提示">
-          <t-textarea v-model="config.updateMessage" placeholder="新版本更新提示信息" :autosize="{ minRows: 2 }" />
+          <t-textarea v-model="config.updateMessage" placeholder="新版本更新提示信息" :autosize="false" :rows="2" />
         </t-form-item>
 
         <t-divider>下载链接</t-divider>
@@ -41,7 +41,8 @@
           <t-textarea
             v-model="config.maintenanceMessage"
             placeholder="维护期间显示的公告内容"
-            :autosize="{ minRows: 2 }"
+            :autosize="false"
+            :rows="2"
             :disabled="!config.maintenanceMode"
           />
         </t-form-item>

@@ -8,7 +8,7 @@
       <nav class="nav">
         <template v-for="menu in navMenus" :key="menu.id">
           <router-link 
-            v-if="menu.url.startsWith('/')"
+            v-if="menu.url.startsWith('/') && !menu.url.startsWith('/api/')"
             :to="menu.url" 
             class="nav-link"
           >
@@ -37,7 +37,7 @@
     <div class="mobile-menu" :class="{ open: mobileMenuOpen }">
       <template v-for="menu in navMenus" :key="menu.id">
         <router-link 
-          v-if="menu.url.startsWith('/')"
+          v-if="menu.url.startsWith('/') && !menu.url.startsWith('/api/')"
           :to="menu.url" 
           class="mobile-menu-link"
           @click="mobileMenuOpen = false"
@@ -97,7 +97,7 @@ const mobileMenuOpen = ref(false);
 
 onMounted(async () => {
   try {
-    const res = await apiGet<PortalConfig>('/public/config/portal');
+    const res = await apiGet<PortalConfig>('/public/cms/portal');
     config.value = res || {};
     navMenus.value = res?.menus || getDefaultMenus();
   } catch {
@@ -106,11 +106,12 @@ onMounted(async () => {
 });
 
 function getDefaultMenus(): NavMenu[] {
+  const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:3000';
   return [
     { id: 1, label: '首页', url: '/' },
     { id: 2, label: '下载', url: '/download' },
     { id: 3, label: '文档', url: '/docs' },
-    { id: 4, label: 'API文档', url: '/api/docs', target: '_blank' }
+    { id: 4, label: 'API文档', url: `${apiBase}/docs`, target: '_blank' }
   ];
 }
 

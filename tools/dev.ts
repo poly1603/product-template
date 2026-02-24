@@ -100,6 +100,18 @@ async function killPort(port: number): Promise<boolean> {
   }
 }
 
+async function buildServerPackages() {
+  log('Building server packages (product modules)...');
+  try {
+    await run(bin('pnpm'), ['-r', '--filter', '@product/*-module', '--filter', '@product/core', '--filter', '@product/server-common', 'build'], {
+      cwd: resolvePath('.'),
+    });
+    log('Server packages build completed');
+  } catch (e: any) {
+    log(`Server packages build warning: ${e.message}`);
+  }
+}
+
 // Check if port is in use
 function isPortInUse(port: number): boolean {
   try {
@@ -159,16 +171,51 @@ async function openUrl(url: string) {
 
 async function runMigrations(databaseUrl: string) {
   if (!existsPath('apps/api/prisma')) return;
-  
-  log('Running database migrations...');
+
+  log('Merging Prisma schemas...');
   try {
-    await run(bin('pnpm'), ['prisma', 'migrate', 'deploy'], {
+    await run(bin('pnpm'), ['-w', 'prisma:merge'], {
+      cwd: resolvePath('.'),
+      env: { ...process.env, DATABASE_URL: databaseUrl },
+    });
+  } catch (e: any) {
+    log(`Prisma merge warning: ${e.message}`);
+  }
+
+  log('Generating Prisma client...');
+  try {
+    await run(bin('pnpm'), ['prisma', 'generate'], {
+      cwd: resolvePath('apps/api'),
+      env: { ...process.env, DATABASE_URL: databaseUrl },
+    });
+  } catch (e: any) {
+    log(`Prisma generate warning: ${e.message}`);
+  }
+
+  const hasMigrations = existsPath('apps/api/prisma/migrations');
+  if (hasMigrations) {
+    log('Running database migrations...');
+    try {
+      await run(bin('pnpm'), ['prisma', 'migrate', 'deploy'], {
+        cwd: resolvePath('apps/api'),
+        env: { ...process.env, DATABASE_URL: databaseUrl }
+      });
+      log('Migrations completed');
+    } catch (e: any) {
+      log(`Migration warning: ${e.message}`);
+    }
+    return;
+  }
+
+  log('No migrations found. Pushing Prisma schema to database...');
+  try {
+    await run(bin('pnpm'), ['prisma', 'db', 'push', '--skip-generate'], {
       cwd: resolvePath('apps/api'),
       env: { ...process.env, DATABASE_URL: databaseUrl }
     });
-    log('Migrations completed');
+    log('Schema push completed');
   } catch (e: any) {
-    log(`Migration warning: ${e.message}`);
+    log(`Schema push warning: ${e.message}`);
   }
 }
 
@@ -211,9 +258,15 @@ async function main() {
     await runMigrations(databaseUrl);
   }
 
+  // Ensure product modules are built so API can load them via package exports
+  if (shouldStart('api')) {
+    await buildServerPackages();
+  }
+
   // Start API
   let apiReady = false;
   if (shouldStart('api') && existsPath('apps/api/package.json')) {
+    await ensurePortFree(apiPort, 'API');
     log(`Starting API on port ${apiPort}...`);
     startIfExists('api', 'apps/api', bin('pnpm'), ['dev'], {
       env: {
@@ -245,9 +298,11 @@ async function main() {
   // Start Portal (wait for API if it was started)
   if (shouldStart('portal') && existsPath('apps/portal/package.json')) {
     log(`Starting Portal on port ${portalPort}...`);
-    const portalArgs: string[] = ['dev', '--'];
+    await ensurePortFree(portalPort, 'Portal');
+    const portalArgs: string[] = ['run', 'dev', '--'];
     if ((devCfg.host ?? true) !== false) portalArgs.push('--host');
     portalArgs.push('--port', String(portalPort));
+    portalArgs.push('--strictPort');
     startIfExists('portal', 'apps/portal', bin('pnpm'), portalArgs);
 
     const openPortal = !openNone && (openAll || devCfg?.open?.portal === true);
@@ -262,9 +317,11 @@ async function main() {
   // Start Admin
   if (shouldStart('admin') && existsPath('apps/admin/package.json')) {
     log(`Starting Admin on port ${adminPort}...`);
-    const adminArgs: string[] = ['dev', '--'];
+    await ensurePortFree(adminPort, 'Admin');
+    const adminArgs: string[] = ['run', 'dev', '--'];
     if ((devCfg.host ?? true) !== false) adminArgs.push('--host');
     adminArgs.push('--port', String(adminPort));
+    adminArgs.push('--strictPort');
     startIfExists('admin', 'apps/admin', bin('pnpm'), adminArgs);
 
     const openAdmin = !openNone && (openAll || devCfg?.open?.admin === true);

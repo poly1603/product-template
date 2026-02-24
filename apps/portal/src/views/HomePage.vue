@@ -263,7 +263,7 @@ async function refreshHealth() {
 
 async function loadConfig() {
   try {
-    const res = await apiGet('/public/config/portal');
+    const res = await apiGet('/public/cms/portal');
     if (res) {
       config.value = { ...config.value, ...res };
     }

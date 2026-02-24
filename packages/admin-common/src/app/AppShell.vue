@@ -15,7 +15,7 @@
       </div>
 
       <nav class="sidebar-nav">
-        <div v-for="section in menuSections" :key="section.title" class="nav-section">
+        <div v-for="section in normalizedMenuSections" :key="section.title" class="nav-section">
           <div v-show="!sidebarCollapsed && section.title" class="nav-section-title">
             {{ section.title }}
           </div>
@@ -137,7 +137,14 @@ const route = useRoute();
 const router = useRouter();
 
 // 从 createAdminApp 注入的动态菜单
-const menuSections = inject<AdminMenuSection[]>('adminMenus', []);
+const menuSections = inject<AdminMenuSection[] | undefined>('adminMenus', []);
+const normalizedMenuSections = computed<AdminMenuSection[]>(() =>
+  Array.isArray(menuSections) ? menuSections : [],
+);
+
+function getSectionItems(section: AdminMenuSection): AdminMenuItem[] {
+  return Array.isArray(section?.items) ? section.items : [];
+}
 
 // 响应式检测
 const isMobile = ref(false);
@@ -167,8 +174,8 @@ const showNav = computed(() => !route.meta?.fullPage);
 const pageTitle = computed(() => {
   if (route.meta?.title) return route.meta.title as string;
   const path = route.path;
-  for (const section of menuSections) {
-    for (const item of section.items) {
+  for (const section of normalizedMenuSections.value) {
+    for (const item of getSectionItems(section)) {
       if (item.path === path) return item.label;
     }
   }
@@ -185,8 +192,9 @@ function isMenuActive(itemPath: string): boolean {
 }
 
 // 根据权限过滤可见菜单项
-function visibleItems(items: AdminMenuItem[]): AdminMenuItem[] {
-  return items.filter(item => {
+function visibleItems(items: AdminMenuItem[] | undefined): AdminMenuItem[] {
+  const list = Array.isArray(items) ? items : [];
+  return list.filter(item => {
     if (item.hidden) return false;
     if (!item.permission) return true;
     return hasPermission(item.permission);
@@ -197,8 +205,8 @@ function visibleItems(items: AdminMenuItem[]): AdminMenuItem[] {
 const breadcrumbs = computed(() => {
   const path = route.path;
   const crumbs: { label: string; path: string }[] = [];
-  for (const section of menuSections) {
-    for (const item of section.items) {
+  for (const section of normalizedMenuSections.value) {
+    for (const item of getSectionItems(section)) {
       if (path !== item.path && path.startsWith(item.path + '/')) {
         crumbs.push({ label: item.label, path: item.path });
         crumbs.push({ label: (route.meta?.title as string) || '详情', path });
